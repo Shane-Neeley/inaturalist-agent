@@ -4,10 +4,10 @@
 | --- | --- |
 | API v2 | All eight tool paths made bounded live requests. Offline fixtures check empty pages, different grades and licenses, hidden media, taxon geoprivacy, incomplete credit, page units, failed requests, caching and shared rate limits. |
 | Codex | Codex CLI 0.174 installed the marketplace in an isolated profile. Its app server listed eight MCP tools. |
-| Claude Code | Claude Code 2.1.332 installed the plugin and connected to its stdio server. Strict directory validation passed. |
+| Claude Code | Claude Code 2.1.332 installed the plugin and connected to its stdio server. Strict directory validation passed. Both Codex and Claude Code then installed the public GitHub tag in fresh profiles and loaded all four skills. |
 | OpenCode | OpenCode 1.2.27 connected to the MCP server and discovered all four skills. The v2 setup follows the linked host documentation. |
 | Managed runtimes | A read-only, non-root Docker container used the official MCP client to look up Common Raven (taxon 8010). A bearer-authenticated HTTP service returned the bullfrog sound to the official client. CI builds the container and runs the package tests on Linux with Node 22 and 24. |
-| Launch | The observation lookup returned sound 2175670. The 26.5-second film was decoded and its audio auditioned. The field desk's four examples and captioned player were exercised at desktop and phone widths. |
+| Launch | The observation lookup returned sound 2175670. The 26.5-second film was decoded and its audio auditioned. YouTube served the public Short and its English caption track. The field desk's four examples and captioned player were exercised at desktop and phone widths. |
 
 ## Reproduce a field check
 

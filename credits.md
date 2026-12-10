@@ -1,6 +1,6 @@
 # Bass Player Wanted
 
-A 26-second film from Eat Play Relax Sleep. Open iNaturalist observation 404005889, check the recording’s license and hear what EPRS did with the call.
+A 26-second film from Eat Play Relax Sleep. Open iNaturalist observation 404005889, check the recording’s license and hear what EPRS did with the call. [Watch the captioned film on YouTube](https://www.youtube.com/shorts/mY2PWMVW340)
 
 ## Sound
 

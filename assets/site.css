@@ -433,3 +433,11 @@ a:focus-visible {
     margin-top: 12px;
   }
 }
+
+.film-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  font-size: 12px;
+}
