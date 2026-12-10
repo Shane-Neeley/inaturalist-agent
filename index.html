@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>iNaturalist Agent · Wildlife field desk</title>
+    <meta
+      name="description"
+      content="Give your agent public wildlife records, seasonal counts and the credit on the actual field recording. Hear an American bullfrog audition for bass."
+    />
+    <meta
+      property="og:title"
+      content="iNaturalist Agent · Put a bullfrog on bass."
+    />
+    <meta
+      property="og:description"
+      content="A field desk for people, agents and the occasional amphibious musician."
+    />
+    <meta
+      property="og:image"
+      content="https://shane-neeley.github.io/inaturalist-agent/assets/bullfrog-icon.jpg"
+    />
+    <link rel="icon" href="assets/bullfrog-icon.jpg" />
+    <link rel="stylesheet" href="assets/site.css" />
+    <script defer src="assets/desk.js"></script>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="frame nav">
+        <a class="brand" href="./"
+          ><span class="mark" aria-hidden="true">∿</span>iNaturalist Agent</a
+        >
+        <nav aria-label="Main navigation">
+          <a href="#workflows">Workflows</a
+          ><a href="https://github.com/Shane-Neeley/inaturalist-agent"
+            >GitHub ↗</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="frame">
+      <section class="opening" aria-labelledby="title">
+        <div class="intro">
+          <p class="eyebrow">
+            <span class="dot"></span> Open-source field tools
+          </p>
+          <h1 id="title">Put a bullfrog<br />on <em>bass.</em></h1>
+          <p class="lede">
+            Give your agent a wildlife question. Get a dated observation, a
+            field recording, and the name of the person who went outside.
+          </p>
+          <div class="actions">
+            <a
+              class="button"
+              href="https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/setup.md"
+              >Install the plugin <span aria-hidden="true">↗</span></a
+            ><a class="film" id="watch" href="assets/bullfrog-audition.mp4"
+              ><span aria-hidden="true">▶</span> Watch the audition
+              <small>0:26</small></a
+            >
+          </div>
+          <p class="compat">
+            Codex <b>·</b> Claude Code <b>·</b> OpenCode <b>·</b> MCP / CLI
+          </p>
+        </div>
+        <figure>
+          <div class="photo">
+            <img
+              width="1360"
+              height="920"
+              src="assets/bullfrog.webp"
+              alt="Two olive-green American bullfrogs resting together in duckweed."
+            />
+          </div>
+          <figcaption>
+            <span
+              ><i>Lithobates catesbeianus</i>
+              <span class="common">/ American bullfrog</span></span
+            ><span
+              ><a href="https://www.inaturalist.org/photos/161936314"
+                >© Nell Cant</a
+              >
+              ·
+              <a href="https://creativecommons.org/licenses/by/4.0/"
+                >CC BY 4.0</a
+              ></span
+            >
+          </figcaption>
+        </figure>
+      </section>
+      <section id="workflows" class="desk">
+        <div class="section-head">
+          <h2>At the field desk</h2>
+          <p>Pick a question. See what comes back.</p>
+        </div>
+        <div class="workspace">
+          <div class="choices" aria-label="Choose a workflow">
+            <button aria-pressed="true" data-panel="sound">
+              Audition a recording <span>↗</span></button
+            ><button aria-pressed="false" data-panel="study">
+              Compare two Junes <span>↗</span></button
+            ><button aria-pressed="false" data-panel="guide">
+              Make a field card <span>↗</span></button
+            ><button aria-pressed="false" data-panel="event">
+              Recap a bioblitz <span>↗</span>
+            </button>
+          </div>
+          <article id="sound" class="answer">
+            <p class="label">Field recording · Sound 2175670</p>
+            <h3>“Can I sample this bullfrog?”</h3>
+            <p>
+              The recording comes from aleosha’s September 27, 2026 observation.
+              The sound carries a CC0 public-domain dedication. In the film,
+              EPRS plays the call alone before the drums come in. Nell Cant
+              photographed the frogs pictured above on a separate outing.
+            </p>
+            <a href="https://www.inaturalist.org/observations/404005889"
+              >Open the sound observation ↗</a
+            >
+          </article>
+          <article id="study" class="answer" hidden>
+            <p class="label">Oregon · June 2024 and June 2025</p>
+            <h3>“Was it a big June for bullfrogs?”</h3>
+            <p>
+              In June 2024, bullfrogs accounted for 112 of 832 research-grade
+              wild amphibian reports (13.5%). A year later it was 61 of 715
+              (8.5%). People’s reporting changed. These counts alone can’t tell
+              us how many frogs lived there.
+            </p>
+            <a href="assets/oregon-junes.json"
+              >Inspect the four source queries ↗</a
+            >
+          </article>
+          <article id="guide" class="answer" hidden>
+            <p class="label">Field card · American bullfrog</p>
+            <h3>“Show me one I can look at.”</h3>
+            <p>
+              Nell Cant photographed these two American bullfrogs on July 1,
+              2012. A field card can link the dated observation, show the
+              scientific name, and credit the photographer. Someone looking for
+              a frog today has a starting point.
+            </p>
+            <a href="https://www.inaturalist.org/observations/97376714"
+              >Open the photo observation ↗</a
+            >
+          </article>
+          <article id="event" class="answer" hidden>
+            <p class="label">Portland · City Nature Challenge</p>
+            <h3>“What turned up that weekend?”</h3>
+            <p>
+              From April 25 through 28, 2025, the project recorded 7,486 wild
+              observations. Its species-count query returned 1,084 taxa. A class
+              can discuss the event without naming the students or assuming each
+              report represents a different animal.
+            </p>
+            <a href="https://www.inaturalist.org/projects/225341"
+              >Open the project ↗</a
+            >
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="frame foot">
+        <span>Independent project by Shane Neeley</span>
+        <div>
+          <a
+            href="https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/credits.md"
+            >Media credits</a
+          ><a
+            href="https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/field-notes.md"
+            >Research notes</a
+          ><a href="https://github.com/Shane-Neeley/inaturalist-agent"
+            >Source ↗</a
+          >
+        </div>
+      </div>
+    </footer>
+    <dialog aria-labelledby="film-title">
+      <div class="film-head">
+        <h2 id="film-title">Bass Player Wanted</h2>
+        <button id="close" aria-label="Close film">×</button>
+      </div>
+      <video
+        controls
+        playsinline
+        preload="none"
+        poster="assets/bullfrog-audition-poster.jpg"
+        src="assets/bullfrog-audition.mp4"
+      >
+        <track
+          kind="captions"
+          srclang="en"
+          label="English"
+          src="assets/bullfrog-audition.vtt"
+        />
+      </video>
+    </dialog>
+  </body>
+</html>

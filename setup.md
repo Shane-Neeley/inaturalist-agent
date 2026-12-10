@@ -1,0 +1,87 @@
+# Run iNaturalist Agent
+
+Install Node.js 22 or newer on the machine that will run the agent. Each wildlife tool uses public iNaturalist data and works without an API key.
+
+## Terminal
+
+Install the tagged release directly from GitHub. The installed command and the agent plugin should use the same release.
+
+```sh
+npm install --global --ignore-scripts https://github.com/Shane-Neeley/inaturalist-agent/archive/refs/tags/v0.1.0.tar.gz
+inat-agent --version
+inat-agent resolve_taxa '{"query":"Corvus corax","limit":2}'
+```
+
+The last command returns candidate taxa, including scientific names and source links. Run `inat-agent tools` for the catalog and `inat-agent schema find_media` for the accepted arguments. For a shell pipeline, pass `-` as the argument and write one JSON object to stdin. Successful commands write JSON to stdout. Failed queries write an explanation to stderr and exit with a nonzero status.
+
+For development or a machine with restricted package installation, keep a checkout and install its locked dependencies. From the checkout, `node bin/inat.mjs` accepts the same arguments as `inat-agent`.
+
+```sh
+git clone --branch v0.1.0 https://github.com/Shane-Neeley/inaturalist-agent.git
+cd inaturalist-agent
+npm ci --ignore-scripts
+npm test
+node bin/inat.mjs tools
+```
+
+For a JavaScript app, install the same tagged archive as a project dependency and `import { createClient } from 'inaturalist-agent'`. Reuse the client between requests so it can pace calls and serve cached results. [Working examples](integrations.md)
+
+## Codex
+
+With `inat-agent` on the launcher’s PATH, add this repository’s marketplace and install its plugin. The marketplace bundles the skills and tells Codex how to start the MCP server.
+
+```sh
+codex plugin marketplace add Shane-Neeley/inaturalist-agent --ref v0.1.0
+codex plugin add inaturalist-agent@shane-neeley-wildlife
+codex plugin list --marketplace shane-neeley-wildlife
+```
+
+Start a new chat and try “Which owls have people recorded in Oregon? Link me to three observations.” For MCP alone, a checkout also works with `codex mcp add inaturalist -- node /absolute/path/to/inaturalist-agent/bin/inat.mjs mcp`. Use one setup per workspace so the host sees each tool once. [Codex plugin packaging](https://developers.openai.com/plugins/build/plugins)
+
+## Claude Code
+
+Install the command from the Terminal section, then install the skills and server definition into Claude Code.
+
+```sh
+claude plugin marketplace add https://github.com/Shane-Neeley/inaturalist-agent.git#v0.1.0
+claude plugin install inaturalist-agent@shane-neeley-wildlife
+claude plugin list
+claude mcp list
+```
+
+Open a fresh session. Try “Find a frog recording I could put in a commercial song. Show the recording credit.” For a checkout without global npm installation, add just the server with `claude mcp add --transport stdio inaturalist -- node /absolute/path/to/inaturalist-agent/bin/inat.mjs mcp`. [Claude Code plugin reference](https://code.claude.com/docs/en/plugins-reference)
+
+## OpenCode
+
+OpenCode v2 reads server definitions from `mcp.servers` in your project’s `opencode.json`. Merge this entry into your existing configuration. An absolute path to the executable works when your agent runs with a different PATH from your shell.
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "inaturalist": { "type": "local", "command": ["inat-agent", "mcp"] }
+    }
+  }
+}
+```
+
+OpenCode v1 puts server names directly under `mcp`. Its equivalent entry is `"mcp": { "inaturalist": { "type": "local", "command": ["inat-agent", "mcp"], "enabled": true } }`.
+
+Run `opencode mcp list` in that project. To add the workflows, copy the desired skill directories from the checkout’s `skills/` into `.opencode/skills/`. Each directory includes a `SKILL.md`. [OpenCode MCP configuration](https://opencode.ai/docs/mcp-servers/) and [skill discovery](https://opencode.ai/docs/skills/)
+
+## Managed agents and containers
+
+In an agent image with Node 22+, copy the checkout, run `npm ci --omit=dev --ignore-scripts` at build time, and configure a stdio MCP server with `command: node` and arguments `["/opt/inat/bin/inat.mjs", "mcp"]`. Make the `skills/` directory available to the host's skill loader. Runtime queries need HTTPS access to `api.inaturalist.org`. Startup uses local files. The client keeps its cache and pacing state in process. Share an upstream request budget across jobs or replicas running behind the same IP.
+
+The supplied Dockerfile runs as the unprivileged `node` user. Build the image from the checkout. Use `-i` for stdio so the agent can exchange MCP messages over the pipe.
+
+```sh
+docker build -t inaturalist-agent:0.1.0 .
+docker run --rm --read-only inaturalist-agent:0.1.0 tools
+docker run --rm -i --read-only inaturalist-agent:0.1.0
+```
+
+The second command prints the catalog. The third waits for a client. Configure a Docker-capable host with `command: docker` and arguments `["run", "--rm", "-i", "--read-only", "inaturalist-agent:0.1.0"]`. For a host that connects to an HTTPS MCP URL, follow the [remote server guide](remote.md).
+
+If a desktop host reports `inat-agent` missing, check `command -v inat-agent` in your terminal (`where inat-agent` on Windows). Give your host that executable’s PATH or use the absolute checkout entry point above. An empty result is a successful query. A rate-limit error includes the upstream wait when available.
