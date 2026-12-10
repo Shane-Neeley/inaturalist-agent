@@ -1,0 +1,18 @@
+# What was exercised for v0.1.0
+
+| Surface | Verification |
+| --- | --- |
+| API v2 | All eight tool paths made bounded live requests. Offline fixtures check empty pages, different grades and licenses, hidden media, taxon geoprivacy, incomplete credit, page units, failed requests, caching and shared rate limits. |
+| Codex | Codex CLI 0.174 installed the marketplace in an isolated profile. Its app server listed eight MCP tools. |
+| Claude Code | Claude Code 2.1.332 installed the plugin and connected to its stdio server. Strict directory validation passed. |
+| OpenCode | OpenCode 1.2.27 connected to the MCP server and discovered all four skills. The v2 setup follows the linked host documentation. |
+| Managed runtimes | A read-only, non-root Docker container used the official MCP client to look up Common Raven (taxon 8010). A bearer-authenticated HTTP service returned the bullfrog sound to the official client. CI builds the container and runs the package tests on Linux with Node 22 and 24. |
+| Launch | The observation lookup returned sound 2175670. The 26.5-second film was decoded and its audio auditioned. The field desk's four examples and captioned player were exercised at desktop and phone widths. |
+
+## Reproduce a field check
+
+Run `npm ci --ignore-scripts && npm test`. With network access, run `node examples/compare-junes.mjs`. The December 10, 2026 snapshot counted 112 of 832 Oregon research-grade wild amphibian reports as bullfrogs in June 2024, and 61 of 715 in June 2025. Replaying it later can give different counts. [Saved source queries and retrieval times](assets/oregon-junes.json)
+
+A second check used the Portland City Nature Challenge project (225341), April 25–28, 2025. One row per request was enough to read the full totals of 7,486 wild observations and 1,084 taxa. A single class's outing would need its own scope. On February 29, 2016 the Oregon wild research-grade bullfrog and CC0 sound queries both returned an empty page. The client returned successful zero-count responses.
+
+[Continuous integration](https://github.com/Shane-Neeley/inaturalist-agent/actions/workflows/check.yml) · [Test fixtures](../test) · [Host setup](setup.md)
