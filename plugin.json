@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "inaturalist-agent",
+  "version": "0.1.0",
+  "description": "Explore public wildlife observations and check who recorded the bird before you book it for the chorus.",
+  "author": {
+    "name": "Shane Neeley"
+  },
+  "homepage": "https://github.com/Shane-Neeley/inaturalist-agent",
+  "repository": "https://github.com/Shane-Neeley/inaturalist-agent",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "iNaturalist Agent",
+        "shortDescription": "Wildlife with source links",
+        "developerName": "Shane Neeley",
+        "category": "Research",
+        "defaultPrompt": [
+          "Which owls have people recorded in Oregon?",
+          "Find a frog recording I can remix and show me the credit."
+        ],
+        "logo": "./docs/assets/bullfrog-icon.jpg",
+        "composerIcon": "./docs/assets/bullfrog-icon.jpg"
+      }
+    }
+  }
+}

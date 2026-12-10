@@ -1,0 +1,87 @@
+const integer = (description, maximum = Number.MAX_SAFE_INTEGER) => ({
+  type: "integer", minimum: 1, maximum, description
+});
+const string = (description, maxLength = 100) => ({
+  type: "string", minLength: 1, maxLength, description
+});
+const date = (description) => ({ ...string(description, 10), format: "date" });
+
+const query = string("Name or search term. Check the returned candidates before choosing an ID.");
+const limit = integer("Number of results per page (default 5, maximum 20).", 20);
+const page = integer("One page per call. Keep filters and limit constant when paging.", 50);
+const scope = {
+  taxon_id: integer("iNaturalist taxon ID. Includes descendants."),
+  place_id: integer("iNaturalist place ID."),
+  project_id: integer("iNaturalist project ID."),
+  user_login: { ...string("Public observer login.", 64), pattern: "^[A-Za-z0-9_.-]+$" },
+  d1: date("First observed-on date, inclusive, YYYY-MM-DD."),
+  d2: date("Last observed-on date, inclusive, YYYY-MM-DD."),
+  quality_grade: { type: "string", enum: ["research", "needs_id", "casual"] },
+  captive: { type: "boolean", description: "False (default) selects wild observations. True selects captive or cultivated observations." }
+};
+const controls = { ...scope, page, limit };
+const scopeFields = ["taxon_id", "place_id", "project_id", "user_login", "d1", "d2"];
+const licenses = {
+  type: "array", minItems: 1, maxItems: 7, uniqueItems: true,
+  description: "Return only individual assets with these licenses. For a commercial remix, start with cc0 and cc-by, then verify the credit.",
+  items: { type: "string", enum: ["cc0", "cc-by", "cc-by-sa", "cc-by-nd", "cc-by-nc", "cc-by-nc-sa", "cc-by-nc-nd"] }
+};
+
+function tool(name, description, properties, required = []) {
+  const inputSchema = { type: "object", properties, required, additionalProperties: false };
+  return { name, description, inputSchema };
+}
+
+export const toolDefinitions = [
+  tool("resolve_taxa", "Find taxon candidates by scientific or common name, with rank, ID and source link.", { query, limit }, ["query"]),
+  tool("resolve_places", "Find named places and their iNaturalist IDs for a regional query.", { query, limit }, ["query"]),
+  tool("resolve_projects", "Look up public iNaturalist projects by name before searching their observations.", { query, limit }, ["query"]),
+  tool("get_observation", "Read a linked public observation with its grade and individually credited photo and sound records.", { id: integer("Numeric ID from an iNaturalist observation URL.") }, ["id"]),
+  tool("search_observations", "Read one page of wild observation evidence in a taxon, place, project, observer or date scope. The total counts observations.", controls),
+  tool("count_species", "Get iNaturalist's species-count taxa ranked by observation count. The total counts taxa. Supply a scope.", controls),
+  tool("seasonality", "Count observations by calendar month across an inclusive date window. Use matching filters across periods to interpret reporting effort.", scope, ["d1", "d2"]),
+  tool("find_media", "Find observations with photos or sound, with each matching asset's own license and credit. The total counts candidate observations.", {
+    ...controls, type: { type: "string", enum: ["photo", "sound"] }, licenses
+  }, ["type"])
+];
+
+function validateValue(key, value, schema) {
+  if (schema.type === "integer" && (!Number.isSafeInteger(value) || value < schema.minimum || value > schema.maximum)) {
+    throw new Error(`${key} must be an integer from ${schema.minimum} to ${schema.maximum}.`);
+  }
+  if (schema.type === "boolean" && typeof value !== "boolean") throw new Error(`${key} must be a boolean.`);
+  if (schema.type === "string") {
+    if (typeof value !== "string" || !value.trim() || value.length < (schema.minLength ?? 1) || value.length > (schema.maxLength ?? Infinity) || /[\x00-\x1f\x7f]/.test(value)) {
+      throw new Error(`${key} must be a nonempty string within the allowed length.`);
+    }
+    if (schema.enum && !schema.enum.includes(value)) throw new Error(`${key} must be one of ${schema.enum.join(", ")}.`);
+    if (schema.pattern && !new RegExp(schema.pattern).test(value)) throw new Error(`Invalid ${key}.`);
+    if (schema.format === "date") {
+      const time = Date.parse(`${value}T00:00:00Z`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== value) {
+        throw new Error(`${key} must be a valid YYYY-MM-DD date.`);
+      }
+    }
+  }
+  if (schema.type === "array") {
+    if (!Array.isArray(value) || value.length < schema.minItems || value.length > schema.maxItems || new Set(value).size !== value.length) {
+      throw new Error(`${key} must be a nonempty array of distinct license codes.`);
+    }
+    for (const item of value) validateValue(key, item, schema.items);
+  }
+}
+
+export function validateArguments(name, args) {
+  const schema = toolDefinitions.find((definition) => definition.name === name)?.inputSchema;
+  if (!schema) throw new Error(`Unknown iNaturalist tool: ${name}.`);
+  if (args === null || typeof args !== "object" || Array.isArray(args)) throw new Error("Arguments must be an object.");
+  for (const key of schema.required) {
+    if (!Object.hasOwn(args, key)) throw new Error(`Missing required argument: ${key}.`);
+  }
+  for (const [key, value] of Object.entries(args)) {
+    if (!Object.hasOwn(schema.properties, key)) throw new Error(`Unknown argument: ${key}.`);
+    validateValue(key, value, schema.properties[key]);
+  }
+  if (["search_observations", "count_species", "find_media"].includes(name) && !scopeFields.some((key) => Object.hasOwn(args, key))) throw new Error("Supply a taxon, place, project, observer, or observed-on date to scope this query.");
+  if (args.d1 && args.d2 && args.d1 > args.d2) throw new Error("d1 must be on or before d2.");
+}

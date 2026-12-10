@@ -1,0 +1,33 @@
+1
+00:00:00,000 --> 00:00:03,500
+[Low, raspy field call]
+Bass player wanted. A bullfrog audition.
+
+2
+00:00:03,500 --> 00:00:08,708
+Ask your agent, “Can I sample the bullfrog
+recording in observation 404005889?”
+
+3
+00:00:08,708 --> 00:00:12,750
+American bullfrog. Recording by aleosha.
+Sound 2175670 is CC0. You can sample it.
+
+4
+00:00:12,750 --> 00:00:16,500
+[Drums and a bass line enter]
+The frog got the gig.
+
+5
+00:00:16,500 --> 00:00:22,000
+[Chopped call answers the beat]
+“Bullfrog After Dark” by EPRS.
+
+6
+00:00:22,000 --> 00:00:24,550
+Try the open-source iNaturalist Agent.
+github.com/Shane-Neeley/inaturalist-agent
+
+7
+00:00:24,550 --> 00:00:26,500
+[Music stops. One last field call.]

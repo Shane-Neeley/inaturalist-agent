@@ -1,0 +1,42 @@
+{
+  "name": "inaturalist-agent",
+  "version": "0.1.0",
+  "description": "Find public wildlife observations, compare sightings and trace the rights to a field recording.",
+  "type": "module",
+  "exports": "./src/api.mjs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Shane-Neeley/inaturalist-agent.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "inat-agent": "./bin/inat.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "skills/",
+    "examples/",
+    "plugin.json",
+    "mcp.json",
+    ".agents/plugins/",
+    ".claude-plugin/",
+    "docs/*.md",
+    "docs/assets/bullfrog-icon.jpg",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.5.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0"
+  }
+}

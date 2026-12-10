@@ -1,0 +1,10 @@
+{
+  "name": "shane-neeley-wildlife",
+  "interface": { "displayName": "Shane Neeley Wildlife" },
+  "plugins": [{
+    "name": "inaturalist-agent",
+    "source": { "source": "local", "path": "./" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+    "category": "Research"
+  }]
+}

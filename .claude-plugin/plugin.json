@@ -1,0 +1,21 @@
+{
+  "name": "inaturalist-agent",
+  "version": "0.1.0",
+  "description": "Find public wildlife observations, compare seasons and trace the rights to a field recording.",
+  "author": {
+    "name": "Shane Neeley"
+  },
+  "homepage": "https://github.com/Shane-Neeley/inaturalist-agent",
+  "repository": "https://github.com/Shane-Neeley/inaturalist-agent",
+  "license": "MIT",
+  "mcpServers": {
+    "inaturalist": {
+      "type": "stdio",
+      "command": "inat-agent",
+      "args": [
+        "mcp"
+      ]
+    }
+  },
+  "icon": "./docs/assets/bullfrog-icon.jpg"
+}

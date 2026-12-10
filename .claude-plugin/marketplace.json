@@ -1,0 +1,10 @@
+{
+  "name": "shane-neeley-wildlife",
+  "description": "Wildlife observations, field guides and field recordings from public iNaturalist data.",
+  "owner": { "name": "Shane Neeley" },
+  "plugins": [{
+    "name": "inaturalist-agent",
+    "source": "./",
+    "description": "Explore public wildlife observations, seasonal counts and media credits."
+  }]
+}

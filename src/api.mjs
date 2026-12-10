@@ -1,0 +1,219 @@
+import { toolDefinitions, validateArguments } from "./api-schema.mjs";
+import { createTransport } from "./api-transport.mjs";
+
+export { toolDefinitions };
+
+const API = "https://api.inaturalist.org/v2/";
+const SITE = "https://www.inaturalist.org";
+const TAXON = "(id:!t,name:!t,preferred_common_name:!t,rank:!t,iconic_taxon_name:!t,threatened:!t)";
+const PHOTO = "(id:!t,hidden:!t,license_code:!t,attribution:!t,medium_url:!t,url:!t)";
+const SOUND = "(id:!t,hidden:!t,license_code:!t,attribution:!t,file_url:!t,file_content_type:!t)";
+const CARD = `id:!t,observed_on:!t,quality_grade:!t,captive:!t,obscured:!t,geoprivacy:!t,taxon_geoprivacy:!t,license_code:!t,user:(login:!t),taxon:${TAXON}`;
+const MAX_ASSETS = 12;
+const allowedMediaHosts = new Set([
+  "static.inaturalist.org", "inaturalist-open-data.s3.amazonaws.com",
+  "inaturalist-open-data.s3.us-west-2.amazonaws.com"
+]);
+
+const lookups = {
+  resolve_taxa: ["taxa", TAXON],
+  resolve_places: ["places", "id,display_name,name,admin_level"],
+  resolve_projects: ["projects", "id,title,project_type,slug"]
+};
+
+function queryUrl(name, args) {
+  const limit = args.limit ?? 5;
+  if (Object.hasOwn(lookups, name)) {
+    const [path, fields] = lookups[name];
+    const url = new URL(path, API);
+    url.search = new URLSearchParams({ q: args.query.trim(), per_page: limit, fields });
+    return url;
+  }
+  const paths = { count_species: "observations/species_counts", seasonality: "observations/histogram" };
+  const url = new URL(paths[name] ?? "observations", API);
+  if (name === "get_observation") {
+    url.search = new URLSearchParams({ id: args.id, per_page: 1, fields: `(${CARD},photos:${PHOTO},sounds:${SOUND})` });
+    return url;
+  }
+  for (const key of ["taxon_id", "place_id", "project_id", "user_login", "d1", "d2", "quality_grade"]) {
+    if (args[key] !== undefined) url.searchParams.set(key, args[key]);
+  }
+  url.searchParams.set("captive", args.captive ?? false);
+  if (name === "seasonality") {
+    url.searchParams.set("interval", "month_of_year");
+    url.searchParams.set("date_field", "observed");
+    return url;
+  }
+  url.searchParams.set("per_page", limit);
+  url.searchParams.set("page", args.page ?? 1);
+  if (name === "count_species") {
+    url.searchParams.set("fields", `(count:!t,taxon:${TAXON})`);
+    return url;
+  }
+  url.searchParams.set("order_by", "observed_on");
+  url.searchParams.set("order", "desc");
+  let fields = CARD;
+  if (name === "find_media") {
+    const mediaKey = args.type === "sound" ? "sounds" : "photos";
+    url.searchParams.set(mediaKey, "true");
+    if (args.licenses) url.searchParams.set(`${args.type}_license`, [...args.licenses].sort().join(","));
+    fields += `,${mediaKey}:${args.type === "sound" ? SOUND : PHOTO}`;
+  }
+  url.searchParams.set("fields", `(${fields})`);
+  return url;
+}
+
+function naturalNumber(value) {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+function idOf(item) {
+  if (!Number.isSafeInteger(item?.id) || item.id <= 0) throw new Error("iNaturalist returned an invalid record ID.");
+  return item.id;
+}
+function text(value, maxLength = 200) {
+  if (typeof value !== "string") return null;
+  return value.replace(/[\x00-\x1f\x7f]/g, " ").trim().slice(0, maxLength) || null;
+}
+function taxon(item) {
+  if (!item) return null;
+  const id = idOf(item);
+  return {
+    id, scientific_name: text(item.name), common_name: text(item.preferred_common_name),
+    rank: text(item.rank), iconic_taxon_name: text(item.iconic_taxon_name),
+    url: `${SITE}/taxa/${id}`
+  };
+}
+function entity(name, item) {
+  const id = idOf(item);
+  if (name === "resolve_taxa") return taxon(item);
+  if (name === "resolve_places") return {
+    id, name: text(item.display_name) ?? text(item.name), admin_level: item.admin_level ?? null,
+    url: `${SITE}/places/${id}`
+  };
+  return { id, title: text(item.title), project_type: text(item.project_type), url: `${SITE}/projects/${id}` };
+}
+
+function mediaUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password && !url.port &&
+      (allowedMediaHosts.has(url.hostname) || url.hostname.endsWith(".staticflickr.com")) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function licenseCode(value) {
+  return text(value, 32)?.toLowerCase() ?? null;
+}
+
+function credit(value) {
+  // A partial credit can omit a creator or a license condition. Refer to the
+  // asset page when the supplied credit exceeds the size of an evidence card.
+  return typeof value === "string" && value.length <= 1024 ? text(value, 1024) : null;
+}
+
+function collectMedia(row, type, licenses, observationUrl) {
+  const input = type === "sound" ? row.sounds : row.photos;
+  const matches = (input ?? []).filter((item) =>
+    item && !item.hidden && (!licenses || licenses.includes(licenseCode(item.license_code))));
+  const results = matches.slice(0, MAX_ASSETS).map((item) => {
+    const id = idOf(item);
+    const url = type === "sound" ? mediaUrl(item.file_url) : mediaUrl(item.medium_url) ?? mediaUrl(item.url);
+    return {
+      id, type, observation_url: observationUrl, url,
+      content_type: type === "sound" ? text(item.file_content_type) : null,
+      license_code: licenseCode(item.license_code), attribution: credit(item.attribution),
+      review_url: type === "photo" ? `${SITE}/photos/${id}` : observationUrl
+    };
+  });
+  return { results, truncated: matches.length > MAX_ASSETS };
+}
+
+function observation(row, name, args) {
+  const id = idOf(row);
+  const url = `${SITE}/observations/${id}`;
+  // Request no coordinates or free-text locality, even for open observations.
+  // Omit time and observer for potentially sensitive cards as well.
+  const sensitive = Boolean(row.obscured || row.taxon?.threatened ||
+    [row.geoprivacy, row.taxon_geoprivacy].some((value) => value && value !== "open"));
+  const card = {
+    id, url, taxon: taxon(row.taxon), quality_grade: text(row.quality_grade),
+    captive: typeof row.captive === "boolean" ? row.captive : null,
+    observed_on: sensitive ? null : text(row.observed_on, 10),
+    observer: sensitive ? null : text(row.user?.login, 64), sensitive,
+    observation_license_code: licenseCode(row.license_code)
+  };
+  if (name === "find_media" || name === "get_observation") {
+    const types = name === "find_media" ? [args.type] : ["photo", "sound"];
+    const groups = types.map((type) => collectMedia(row, type, args.licenses, url));
+    card.media = groups.flatMap((group) => group.results);
+    card.media_truncated = groups.some((group) => group.truncated);
+  }
+  return card;
+}
+
+function months(payload, base) {
+  const bins = payload?.results?.month_of_year;
+  if (!bins || Array.isArray(bins) || typeof bins !== "object") throw new Error("iNaturalist returned an invalid month histogram.");
+  const results = Object.entries(bins).map(([key, count]) => {
+    const month = Number(key);
+    if (!/^(?:[1-9]|1[0-2])$/.test(key) || !naturalNumber(count)) throw new Error("iNaturalist returned an invalid month bucket.");
+    return { month, count };
+  }).sort((a, b) => a.month - b.month);
+  return {
+    ...base, total_results: results.reduce((total, bin) => total + bin.count, 0),
+    total_unit: "observations", page: 1, per_page: results.length, has_more: false, next_page: null, results
+  };
+}
+
+function normalize(name, args, url, payload, retrieved_at) {
+  const base = { source_url: url.href, retrieved_at };
+  if (name === "seasonality") return months(payload, base);
+  if (!Array.isArray(payload?.results) || !naturalNumber(payload.total_results) ||
+      !Number.isSafeInteger(payload.page) || payload.page < 1 || !Number.isSafeInteger(payload.per_page) || payload.per_page < 1) {
+    throw new Error("iNaturalist returned an invalid results page.");
+  }
+  const { page, per_page, total_results } = payload;
+  let results;
+  let total_unit;
+  const lookup = Object.hasOwn(lookups, name);
+  if (lookup) {
+    results = payload.results.map((row) => entity(name, row));
+    total_unit = lookups[name][0];
+  } else if (name === "count_species") {
+    results = payload.results.map((row) => {
+      if (!naturalNumber(row.count) || !row.taxon) throw new Error("iNaturalist returned an invalid species count.");
+      return { taxon: taxon(row.taxon), count: row.count };
+    });
+    total_unit = "taxa";
+  } else {
+    if (name === "get_observation" && !payload.results.length) throw new Error("Public observation not found.");
+    if (name === "get_observation" && (payload.results.length !== 1 || payload.results[0]?.id !== args.id)) {
+      throw new Error("iNaturalist returned a different observation than requested.");
+    }
+    results = payload.results.map((row) => observation(row, name, args));
+    if (name === "find_media") results = results.filter((row) => row.media.length);
+    total_unit = name === "find_media" ? "candidate_observations" : "observations";
+  }
+  const hasMore = page * per_page < total_results;
+  return {
+    ...base, total_results, total_unit, page, per_page, has_more: hasMore,
+    next_page: !lookup && hasMore && page < 50 ? page + 1 : null, results
+  };
+}
+
+export function createClient(options) {
+  const read = createTransport(options);
+  return {
+    async call(name, args = {}) {
+      validateArguments(name, args);
+      // Stabilize inputs before putting the request in the shared queue.
+      const validated = structuredClone(args);
+      const url = queryUrl(name, validated);
+      return read(url, (payload, retrievedAt) => normalize(name, validated, url, payload, retrievedAt));
+    }
+  };
+}
+
+export const callTool = createClient().call;
