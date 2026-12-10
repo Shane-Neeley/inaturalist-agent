@@ -14,7 +14,7 @@ cd inaturalist-agent
 node bin/inat.mjs get_observation '{"id":404005889}'
 ```
 
-Look for sound `2175670`, contributed by **aleosha**, on a research-grade American bullfrog observation. The sound carries **CC0**. In the film you'll hear the original call, then what EPRS did with it. The two frogs in the picture came from a different observation. **Nell Cant** took that photo, under **CC BY 4.0**. [Field recording](https://www.inaturalist.org/observations/404005889) · [Photo](https://www.inaturalist.org/photos/161936314) · [Credits and edits](docs/credits.md)
+Look for sound `2175670`, contributed by **aleosha**, on a research-grade American bullfrog observation. The sound carries **CC0**. In the film you'll hear the original call, then what EPRS did with it. The two frogs in the picture came from a different observation. **Nell Cant** took that photo, under **CC BY 4.0**. [Field recording](https://www.inaturalist.org/observations/404005889) · [Photo](https://www.inaturalist.org/photos/161936314) · [Credits and edits](docs/credits.md) · [YouTube Short](https://www.youtube.com/shorts/mY2PWMVW340)
 
 ## Pick a job
 

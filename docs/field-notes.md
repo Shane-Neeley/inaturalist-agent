@@ -17,7 +17,7 @@ The field-study skill treats an observation as a report. Observer effort, site a
 
 - **Animal Mode** needed to resolve an animal name, look in a named region, widen a quiet date window once and keep the original scope visible. The field-guide skill carries that behavior into chat. [ShaneNeeley.com](https://www.shaneneeley.com/)
 - **Eat Play Relax Sleep** needed a specific sound, permission to use it, and a passage where somebody actually heard the animal. The media skill and the bullfrog film keep those three decisions visible. [EPRS](https://github.com/Shane-Neeley/eat-play-relax-sleep) · [Film credits](credits.md)
-- **Field guides in Maui and Los Cóbanos** needed cached species cards, bilingual place context, careful photo credits and dated evidence for visitors. A prior observation can start a conversation about a place. Access and trail conditions still come from the local operator or park.
+- **Field guides in Maui, the Pacific Northwest and Los Cóbanos** needed cached species cards, bilingual place context, careful photo credits and dated evidence for visitors. A prior observation can start a conversation about a place. Access and trail conditions still come from the local operator or park. The Pacific Northwest guide also used a shared client for its regional summary and alerts.
 - **Regional scouting** compared a focal organism with a broader group across the same dates. The field-study workflow keeps the denominator, query links and sampling caveats. Classroom projects add a different requirement: it should be possible to discuss the whole outing without listing the students.
 
 ## Other tools worth knowing
