@@ -2,6 +2,11 @@
 
 ## December 10, 2026
 
+### Google field kit (v0.2.2)
+
+- Install the plugin directly from GitHub in Google Antigravity or Gemini CLI. Both load all five field skills and fetch the matching MCP server on first use.
+- The npm archive includes the native Google manifests and their bullfrog icon.
+
 ### One-click field kit (v0.2.1)
 
 - Install the desktop MCP bundle from the release. The bundle includes all ten tools and their Node dependencies.

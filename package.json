@@ -1,6 +1,6 @@
 {
   "name": "inaturalist-agent",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Explore wildlife records, trace media credits, and prepare your own observations and comments for review.",
   "type": "module",
   "exports": "./src/api.mjs",
@@ -22,10 +22,14 @@
     "examples/",
     "plugin.json",
     "mcp.json",
+    "mcp_config.json",
+    "gemini-extension.json",
     ".agents/plugins/",
+    ".antigravity-plugin/",
     ".claude-plugin/",
     "docs/*.md",
     "docs/assets/bullfrog-icon.jpg",
+    "docs/assets/bullfrog-icon.png",
     "CHANGELOG.md",
     "CONTRIBUTING.md"
   ],

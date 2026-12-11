@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { Client } from '@modelcontextprotocol/client';
@@ -28,6 +29,31 @@ const preload = 'data:text/javascript,' + encodeURIComponent(`
 function runCli(argv, input) {
   return spawnSync(process.execPath, ['--import', preload, cli, ...argv], { input, encoding: 'utf8' });
 }
+
+test('Google hosts ship their manifests, logo and matching release command', () => {
+  const root = new URL('../', import.meta.url);
+  const json = file => JSON.parse(readFileSync(new URL(file, root)));
+  const { version } = json('package.json');
+  const gemini = json('gemini-extension.json');
+  const antigravity = json('.antigravity-plugin/plugin.json');
+  assert.equal(gemini.version, version);
+  assert.equal(antigravity.version, version);
+  assert.deepEqual(gemini.mcpServers, json('mcp_config.json').mcpServers);
+  assert.deepEqual(gemini.mcpServers.inat, {
+    command: 'npx',
+    args: ['--yes', '--ignore-scripts',
+      `--package=https://github.com/Shane-Neeley/inaturalist-agent/releases/download/v${version}/inaturalist-agent-${version}.tgz`,
+      'inat-agent', 'mcp']
+  });
+  const pack = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+    cwd: root, encoding: 'utf8', shell: process.platform === 'win32'
+  });
+  assert.equal(pack.status, 0, pack.stderr);
+  const files = new Set(JSON.parse(pack.stdout)[0].files.map(file => file.path));
+  for (const file of ['gemini-extension.json', '.antigravity-plugin/plugin.json', 'mcp_config.json', antigravity.logo]) {
+    assert.ok(files.has(file), `npm archive missing ${file}`);
+  }
+});
 
 test('CLI accepts piped input, prints a result and returns a nonzero status on invalid input', () => {
   const ok = runCli(['resolve_taxa', '-'], JSON.stringify(args));
