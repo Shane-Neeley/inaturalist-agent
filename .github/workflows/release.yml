@@ -21,6 +21,8 @@ jobs:
         run: |
           test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
           mkdir -p "$RUNNER_TEMP/release"
+          python3 scripts/package-mcpb.py "$RUNNER_TEMP/release"
+          python3 scripts/package-directory.py "$RUNNER_TEMP/release"
           npm pack --pack-destination "$RUNNER_TEMP/release"
           cp docs/assets/bullfrog-audition* docs/credits.md "$RUNNER_TEMP/release/"
           cd "$RUNNER_TEMP/release" && sha256sum * > SHA256SUMS
@@ -29,3 +31,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/release/* --verify-tag --title "iNaturalist Agent $GITHUB_REF_NAME" --notes-file CHANGELOG.md
+  registry:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Fetch the released registry record
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern server.json
+      - name: Install the pinned MCP Registry publisher
+        run: |
+          archive=mcp-publisher_linux_amd64.tar.gz
+          curl --fail --location --silent --show-error -o "$archive" "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.24/$archive"
+          echo "6755b59d59dd0504b130b5d77bbbd7f21ba00f403d6cad035d478b64548a5bad  $archive" | sha256sum -c -
+          tar xzf "$archive" mcp-publisher
+      - name: Publish the desktop bundle to the official MCP Registry
+        run: |
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish server.json

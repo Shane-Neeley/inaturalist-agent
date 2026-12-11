@@ -2,6 +2,11 @@
 
 ## December 10, 2026
 
+### One-click field kit (v0.2.1)
+
+- Install the desktop MCP bundle from the release. The bundle includes all ten tools and their Node dependencies.
+- Download a portable skills archive for agent hosts that support skill imports.
+
 ### Bring your own frog (v0.2.0)
 
 - Read an observation’s discussion and prepare one observation or comment for individual review. Drafts work in local and managed agents.
