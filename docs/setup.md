@@ -6,6 +6,7 @@ Install Node.js 22 or newer on the machine that will run the agent. The wildlife
 
 | Where you work | Install |
 | --- | --- |
+| A host that searches the official MCP Registry | Search for `io.github.Shane-Neeley/inaturalist-agent`. The [registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Shane-Neeley%2Finaturalist-agent/versions/latest) lists the current bundle and its SHA-256 checksum. |
 | Claude Desktop or another MCP bundle host | Download the [desktop MCP bundle](https://github.com/Shane-Neeley/inaturalist-agent/releases/download/v0.2.1/inaturalist-agent-0.2.1.mcpb) and open it in your host. The bundle includes the server dependencies. |
 | VS Code with Node.js 22+ | [Open the install preview](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522inaturalist%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522--yes%2522%252C%2522--package%253Dhttps%253A%252F%252Fgithub.com%252FShane-Neeley%252Finaturalist-agent%252Farchive%252Frefs%252Ftags%252Fv0.2.1.tar.gz%2522%252C%2522inat-agent%2522%252C%2522mcp%2522%255D%257D). Review the command, add the server and start it. It fetches the tagged package with npm. |
 | An agent that supports Agent Skills | Run `npx skills add Shane-Neeley/inaturalist-agent` and choose the skills and host. [Browse all five on skills.sh](https://www.skills.sh/shane-neeley/inaturalist-agent) |
