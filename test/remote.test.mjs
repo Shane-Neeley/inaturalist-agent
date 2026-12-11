@@ -75,4 +75,10 @@ test("the remote HTTP entry authenticates requests and serves tools via MCP", as
   const response = await post(auth);
   assert.equal(response.code, 200, response.text);
   assert.match(response.text, /find_media/);
+  assert.doesNotMatch(response.text, /"name":"(?:publish|account_login|create_comment)"/);
+  const draft = await post(auth, { jsonrpc: "2.0", id: 2, method: "tools/call", params: {
+    name: "prepare_contribution", arguments: { kind: "comment", observation_id: 12, body: "I heard the same call twice." }
+  } });
+  assert.equal(draft.code, 200);
+  assert.match(draft.text, /www\.inaturalist\.org\/observations\/12/);
 });

@@ -15,3 +15,5 @@ Add an offline fixture for a changed API mapping or error case. Keep normal CI i
 For a release, test the packed install and clients, check the changelog, then tag the tested commit. The release workflow attaches the installable archive and captioned demo assets. Software contributions use the [MIT license](LICENSE). An asset needs its own credit, source and license before it belongs in a contribution.
 
 The [project site](https://shane-neeley.github.io/inaturalist-agent/) publishes the root of `gh-pages`. Edit `docs/` on `main`, test the page at desktop and phone widths, then run `git subtree push --prefix=docs origin gh-pages` from the tested checkout. Check that the deployed film plays with its caption track.
+
+For account features, preserve individual human curation, keep account writes out of shared MCP, and test API writes with fixtures. Use real first-hand observations only when the person intends to publish them. [iNaturalist community policy](https://www.inaturalist.org/pages/machine_generated_content)

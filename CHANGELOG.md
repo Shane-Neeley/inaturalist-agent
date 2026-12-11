@@ -2,6 +2,12 @@
 
 ## December 10, 2026
 
+### Bring your own frog (v0.2.0)
+
+- Read an observation’s discussion and prepare one observation or comment for individual review. Drafts work in local and managed agents.
+- Finish on the official website, or sign in to an approved iNaturalist OAuth app to submit a reviewed item from your terminal.
+- Include captive and cultivated records in personal history with `"captive":"any"`. Public wildlife queries still default to wild observations.
+
 ### First field trip (v0.1.0)
 
 - Find a wildlife observation, compare reporting across months, or build a field guide with links back to the people who went outside.

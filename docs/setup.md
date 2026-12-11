@@ -1,13 +1,13 @@
 # Run iNaturalist Agent
 
-Install Node.js 22 or newer on the machine that will run the agent. Each wildlife tool uses public iNaturalist data and works without an API key.
+Install Node.js 22 or newer on the machine that will run the agent. The wildlife lookup tools work without an API key. You can prepare a contribution before signing in.
 
 ## Terminal
 
 Install the tagged release directly from GitHub. The installed command and the agent plugin should use the same release.
 
 ```sh
-npm install --global --ignore-scripts https://github.com/Shane-Neeley/inaturalist-agent/archive/refs/tags/v0.1.0.tar.gz
+npm install --global --ignore-scripts https://github.com/Shane-Neeley/inaturalist-agent/archive/refs/tags/v0.2.0.tar.gz
 inat-agent --version
 inat-agent resolve_taxa '{"query":"Corvus corax","limit":2}'
 ```
@@ -17,7 +17,7 @@ The last command returns candidate taxa, including scientific names and source l
 For development or a machine with restricted package installation, keep a checkout and install its locked dependencies. From the checkout, `node bin/inat.mjs` accepts the same arguments as `inat-agent`.
 
 ```sh
-git clone --branch v0.1.0 https://github.com/Shane-Neeley/inaturalist-agent.git
+git clone --branch v0.2.0 https://github.com/Shane-Neeley/inaturalist-agent.git
 cd inaturalist-agent
 npm ci --ignore-scripts
 npm test
@@ -26,12 +26,16 @@ node bin/inat.mjs tools
 
 For a JavaScript app, install the same tagged archive as a project dependency and `import { createClient } from 'inaturalist-agent'`. Reuse the client between requests so it can pace calls and serve cached results. [Working examples](integrations.md)
 
+## Contribute with your account
+
+For a comment or upload, a browser user can finish a portable draft on iNaturalist. For authenticated CLI submission, configure the public ID of an approved iNaturalist app and run `inat-agent account login`. Review the item under the displayed username before submitting. [Account setup and examples](contributing-observations.md)
+
 ## Codex
 
 With `inat-agent` on the launcher’s PATH, add this repository’s marketplace and install its plugin. The marketplace bundles the skills and tells Codex how to start the MCP server.
 
 ```sh
-codex plugin marketplace add Shane-Neeley/inaturalist-agent --ref v0.1.0
+codex plugin marketplace add Shane-Neeley/inaturalist-agent --ref v0.2.0
 codex plugin add inaturalist-agent@shane-neeley-wildlife
 codex plugin list --marketplace shane-neeley-wildlife
 ```
@@ -43,7 +47,7 @@ Start a new chat and try “Which owls have people recorded in Oregon? Link me t
 Install the command from the Terminal section, then install the skills and server definition into Claude Code.
 
 ```sh
-claude plugin marketplace add https://github.com/Shane-Neeley/inaturalist-agent.git#v0.1.0
+claude plugin marketplace add https://github.com/Shane-Neeley/inaturalist-agent.git#v0.2.0
 claude plugin install inaturalist-agent@shane-neeley-wildlife
 claude plugin list
 claude mcp list
@@ -77,11 +81,11 @@ In an agent image with Node 22+, copy the checkout, run `npm ci --omit=dev --ign
 The supplied Dockerfile runs as the unprivileged `node` user. Build the image from the checkout. Use `-i` for stdio so the agent can exchange MCP messages over the pipe.
 
 ```sh
-docker build -t inaturalist-agent:0.1.0 .
-docker run --rm --read-only inaturalist-agent:0.1.0 tools
-docker run --rm -i --read-only inaturalist-agent:0.1.0
+docker build -t inaturalist-agent:0.2.0 .
+docker run --rm --read-only inaturalist-agent:0.2.0 tools
+docker run --rm -i --read-only inaturalist-agent:0.2.0
 ```
 
-The second command prints the catalog. The third waits for a client. Configure a Docker-capable host with `command: docker` and arguments `["run", "--rm", "-i", "--read-only", "inaturalist-agent:0.1.0"]`. For a host that connects to an HTTPS MCP URL, follow the [remote server guide](remote.md).
+The second command prints the catalog. The third waits for a client. Configure a Docker-capable host with `command: docker` and arguments `["run", "--rm", "-i", "--read-only", "inaturalist-agent:0.2.0"]`. For a host that connects to an HTTPS MCP URL, follow the [remote server guide](remote.md).
 
 If a desktop host reports `inat-agent` missing, check `command -v inat-agent` in your terminal (`where inat-agent` on Windows). Give your host that executable’s PATH or use the absolute checkout entry point above. An empty result is a successful query. A rate-limit error includes the upstream wait when available.

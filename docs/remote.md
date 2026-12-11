@@ -2,6 +2,8 @@
 
 If your runner can start a subprocess, use the [stdio setup](setup.md). For a cloud agent that accepts an MCP URL and a secret header, run the same tools over Streamable HTTP. The endpoint serves one trusted deployment or team. Each connection uses the same upstream budget.
 
+For individual contributions the server offers `get_observation_discussion` and `prepare_contribution`. Return the draft to the observer, who can finish on the official site or use an OAuth-configured local CLI. The HTTP bearer secret authenticates the MCP client only. Keep user sessions, original files, and precise locations on the observer’s machine. [Contribution workflow](contributing-observations.md)
+
 ## Start locally
 
 From a checkout with Node 22 or newer and `npm ci --ignore-scripts` installed, run:

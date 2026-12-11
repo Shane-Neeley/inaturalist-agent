@@ -6,7 +6,12 @@ const usage = `Usage: inat-agent tools
        inat-agent schema TOOL
        inat-agent TOOL '{"query":"raven"}'
        inat-agent TOOL -     Read a JSON object from stdin
-       inat-agent mcp        Serve MCP on stdin/stdout
+       inat-agent account login|status|logout
+       inat-agent draft comment|observation JSON_OR_DASH
+       inat-agent draft show ID
+       inat-agent draft edit ID JSON_OR_DASH
+       inat-agent publish ID  Review and submit one item in a local terminal
+       inat-agent mcp         Serve MCP on stdin/stdout
        inat-agent --version`;
 
 function print(value) {
@@ -20,6 +25,16 @@ async function main([command, ...args]) {
   }
   if (command === '--version' && args.length === 0) {
     console.log(JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version);
+    return;
+  }
+  if (command === 'account') {
+    const { runAccountCommand } = await import('../src/account.mjs');
+    print(await runAccountCommand(args));
+    return;
+  }
+  if (command === 'draft' || command === 'publish') {
+    const { runContributionCommand } = await import('../src/contributions.mjs');
+    print(await runContributionCommand(command, args));
     return;
   }
   if (command === 'mcp' && args.length === 0) {

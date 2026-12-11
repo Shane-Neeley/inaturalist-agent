@@ -33,7 +33,7 @@ function harness(respond) {
 
 test("inputs fail locally and advertised tools share an object-based schema", async () => {
   const { call, calls } = harness(() => assert.fail("unexpected network request"));
-  assert.equal(new Set(toolDefinitions.map((t) => t.name)).size, 8);
+  assert.equal(new Set(toolDefinitions.map((t) => t.name)).size, 10);
   for (const tool of toolDefinitions) assert.equal(tool.inputSchema.additionalProperties, false);
   for (const [name, args] of [
     ["__", {}], ["get_observation", { id: "12" }], ["get_observation", { id: Number.MAX_SAFE_INTEGER + 1 }],
@@ -214,4 +214,42 @@ test("oversized or unreadable upstream responses fail without poisoning the cach
   }
   assert.equal((await call("resolve_taxa", { query: "crow" })).results[0].id, taxon.id);
   assert.equal(calls.length, 4);
+});
+
+test("observer backlogs can include all grades and both wild and captive records", async () => {
+  const { call, calls } = harness(() => ok(page([])));
+  await call("search_observations", { user_login: "observer", captive: "any" });
+  assert.equal(calls[0].url.searchParams.has("captive"), false);
+  assert.equal(calls[0].url.searchParams.has("quality_grade"), false);
+});
+
+test("discussion checks identity, omits hidden activity, respects geoprivacy and per-call limits", async () => {
+  const comment = { id: 63, created_at: "2026-01-02", body: "Did it call?", user: { login: "birder" } };
+  const ident = { id: 76, created_at: "2026-01-01", body: "", current: true, taxon };
+  const row = { ...observation, comments: [comment, { ...comment, hidden: true, body: "withheld comment" }],
+    identifications: [ident, { ...ident, spam: true, body: "moderated ID" }] };
+  const { call } = harness(() => ok(page([row])));
+  const first = await call("get_observation_discussion", { id: row.id, limit: 1 });
+  const second = await call("get_observation_discussion", { id: row.id, limit: 2 });
+  assert.deepEqual(first.results[0].discussion.events.map(e => e.kind), ["comment"]);
+  assert.equal(first.results[0].discussion.truncated, true);
+  assert.deepEqual(second.results[0].discussion.events.map(e => e.kind), ["comment", "identification"]);
+  assert.doesNotMatch(JSON.stringify(second), /moderated ID|withheld comment/);
+  await assert.rejects(call("get_observation_discussion", { id: row.id + 1 }), /different observation/);
+  const hidden = harness(() => ok(page([{ ...row, obscured: true }])));
+  const result = await hidden.call("get_observation_discussion", { id: row.id });
+  assert.deepEqual(result.results[0].discussion, { withheld: true, events: [], truncated: false });
+});
+
+test("portable drafts return the correct native destination without file access or API calls", async () => {
+  const { call } = harness(() => assert.fail("drafting should never contact iNaturalist"));
+  const fields = { observation_id: 12, body: "I heard two calls.\nWere both audible here?" };
+  const draft = await call("prepare_contribution", { kind: "comment", ...fields });
+  assert.deepEqual(draft.input, fields);
+  assert.equal(draft.web_url, "https://www.inaturalist.org/observations/12");
+  const upload = await call("prepare_contribution", { kind: "observation", observed_on: "2025-04-03", media: "on-your-laptop.wav", captive: false });
+  assert.equal(upload.input.geoprivacy, "private");
+  assert.equal(upload.input.captive, false);
+  assert.equal(upload.web_url, "https://www.inaturalist.org/observations/upload");
+  await assert.rejects(call("prepare_contribution", { kind: "comment", ...fields, token: "unexpected" }));
 });

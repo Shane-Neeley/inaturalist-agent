@@ -90,8 +90,8 @@ export function createTransport({ fetchImpl = globalThis.fetch, now = Date.now, 
   }
 
   // Cache normalized cards only. Queued callers share pacing and a single in-flight request per query.
-  return async function read(url, normalize) {
-    const key = url.href;
+  return async function read(url, normalize, view = "") {
+    const key = url.href + "#" + view;
     const hit = cache.get(key);
     if (hit && hit.expires > now()) return structuredClone(hit.value);
     checkCooldown();

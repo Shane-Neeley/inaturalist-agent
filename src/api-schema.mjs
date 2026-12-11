@@ -17,7 +17,7 @@ const scope = {
   d1: date("First observed-on date, inclusive, YYYY-MM-DD."),
   d2: date("Last observed-on date, inclusive, YYYY-MM-DD."),
   quality_grade: { type: "string", enum: ["research", "needs_id", "casual"] },
-  captive: { type: "boolean", description: "False (default) selects wild observations. True selects captive or cultivated observations." }
+  captive: { anyOf: [{ type: "boolean" }, { type: "string", enum: ["any"] }], description: "False (default) selects wild observations. True selects captive or cultivated observations. Use any for a full observer history." }
 };
 const controls = { ...scope, page, limit };
 const scopeFields = ["taxon_id", "place_id", "project_id", "user_login", "d1", "d2"];
@@ -37,6 +37,18 @@ export const toolDefinitions = [
   tool("resolve_places", "Find named places and their iNaturalist IDs for a regional query.", { query, limit }, ["query"]),
   tool("resolve_projects", "Look up public iNaturalist projects by name before searching their observations.", { query, limit }, ["query"]),
   tool("get_observation", "Read a linked public observation with its grade and individually credited photo and sound records.", { id: integer("Numeric ID from an iNaturalist observation URL.") }, ["id"]),
+  tool("get_observation_discussion", "Read recent visible comments and identifications on one public observation before preparing a relevant reply. Sensitive threads link back to the site.", { id: integer("Observation ID."), limit }, ["id"]),
+  tool("prepare_contribution", "Prepare one person’s observation or comment for review. Returns portable JSON and the official web destination. No files are opened or posted. Add precise coordinates locally.", {
+    kind: { type: "string", enum: ["observation", "comment"] },
+    observation_id: integer("Required for a comment. Public observation that should receive it."),
+    body: { type: "string", minLength: 1, maxLength: 10000, description: "The person's exact proposed comment." },
+    observed_on: date("Required for an observation. Date the person encountered the organism."),
+    media: string("Required for an observation. Local original JPEG, PNG, WAV or MP3 filename on the observer's computer.", 4096),
+    description: { type: "string", minLength: 1, maxLength: 10000, description: "First-hand field notes." },
+    species_guess: string("Name the observer can support.", 256),
+    captive: { type: "boolean", description: "True for a captive animal or cultivated plant." },
+    geoprivacy: { type: "string", enum: ["private", "obscured", "open"] }
+  }, ["kind"]),
   tool("search_observations", "Read one page of wild observation evidence in a taxon, place, project, observer or date scope. The total counts observations.", controls),
   tool("count_species", "Get iNaturalist's species-count taxa ranked by observation count. The total counts taxa. Supply a scope.", controls),
   tool("seasonality", "Count observations by calendar month across an inclusive date window. Use matching filters across periods to interpret reporting effort.", scope, ["d1", "d2"]),
@@ -46,6 +58,7 @@ export const toolDefinitions = [
 ];
 
 function validateValue(key, value, schema) {
+  if (key === "captive" && typeof value !== "boolean" && value !== "any") throw new Error("captive must be true, false or any.");
   if (schema.type === "integer" && (!Number.isSafeInteger(value) || value < schema.minimum || value > schema.maximum)) {
     throw new Error(`${key} must be an integer from ${schema.minimum} to ${schema.maximum}.`);
   }
@@ -80,7 +93,8 @@ export function validateArguments(name, args) {
   }
   for (const [key, value] of Object.entries(args)) {
     if (!Object.hasOwn(schema.properties, key)) throw new Error(`Unknown argument: ${key}.`);
-    validateValue(key, value, schema.properties[key]);
+    // The contribution normalizer validates kind-specific fields and permits multiline notes.
+    if (name !== "prepare_contribution") validateValue(key, value, schema.properties[key]);
   }
   if (["search_observations", "count_species", "find_media"].includes(name) && !scopeFields.some((key) => Object.hasOwn(args, key))) throw new Error("Supply a taxon, place, project, observer, or observed-on date to scope this query.");
   if (args.d1 && args.d2 && args.d1 > args.d2) throw new Error("d1 must be on or before d2.");

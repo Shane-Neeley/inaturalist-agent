@@ -1,4 +1,5 @@
 import { toolDefinitions, validateArguments } from "./api-schema.mjs";
+import { prepareContribution } from "./contribution-input.mjs";
 import { createTransport } from "./api-transport.mjs";
 
 export { toolDefinitions };
@@ -9,6 +10,9 @@ const TAXON = "(id:!t,name:!t,preferred_common_name:!t,rank:!t,iconic_taxon_name
 const PHOTO = "(id:!t,hidden:!t,license_code:!t,attribution:!t,medium_url:!t,url:!t)";
 const SOUND = "(id:!t,hidden:!t,license_code:!t,attribution:!t,file_url:!t,file_content_type:!t)";
 const CARD = `id:!t,observed_on:!t,quality_grade:!t,captive:!t,obscured:!t,geoprivacy:!t,taxon_geoprivacy:!t,license_code:!t,user:(login:!t),taxon:${TAXON}`;
+const COMMENT = "(id:!t,body:!t,created_at:!t,hidden:!t,user:(login:!t))";
+const IDENTIFICATION = "(id:!t,body:!t,created_at:!t,hidden:!t,spam:!t,current:!t,user:(login:!t),taxon:(id:!t,name:!t))";
+const singleObservation = name => name === "get_observation" || name === "get_observation_discussion";
 const MAX_ASSETS = 12;
 const allowedMediaHosts = new Set([
   "static.inaturalist.org", "inaturalist-open-data.s3.amazonaws.com",
@@ -31,14 +35,15 @@ function queryUrl(name, args) {
   }
   const paths = { count_species: "observations/species_counts", seasonality: "observations/histogram" };
   const url = new URL(paths[name] ?? "observations", API);
-  if (name === "get_observation") {
-    url.search = new URLSearchParams({ id: args.id, per_page: 1, fields: `(${CARD},photos:${PHOTO},sounds:${SOUND})` });
+  if (singleObservation(name)) {
+    const extra = name === "get_observation_discussion" ? `comments:${COMMENT},identifications:${IDENTIFICATION}` : `photos:${PHOTO},sounds:${SOUND}`;
+    url.search = new URLSearchParams({ id: args.id, per_page: 1, fields: `(${CARD},${extra})` });
     return url;
   }
   for (const key of ["taxon_id", "place_id", "project_id", "user_login", "d1", "d2", "quality_grade"]) {
     if (args[key] !== undefined) url.searchParams.set(key, args[key]);
   }
-  url.searchParams.set("captive", args.captive ?? false);
+  if (args.captive !== "any") url.searchParams.set("captive", args.captive ?? false);
   if (name === "seasonality") {
     url.searchParams.set("interval", "month_of_year");
     url.searchParams.set("date_field", "observed");
@@ -130,6 +135,26 @@ function collectMedia(row, type, licenses, observationUrl) {
   return { results, truncated: matches.length > MAX_ASSETS };
 }
 
+function discussion(row, sensitive, limit) {
+  if (sensitive) return { withheld: true, events: [], truncated: false };
+  const events = [];
+  for (const [kind, entries] of [["comment", row.comments], ["identification", row.identifications]]) {
+    for (const item of entries ?? []) {
+      if (!item || item.hidden || item.spam) continue;
+      const body = typeof item.body === "string" ? item.body.trim() : "";
+      const event = { kind, id: idOf(item), user: text(item.user?.login, 64),
+        created_at: text(item.created_at, 40), body: text(body, 2000), body_truncated: body.length > 2000 };
+      if (kind === "identification") {
+        event.taxon = taxon(item.taxon);
+        event.current = typeof item.current === "boolean" ? item.current : null;
+      }
+      events.push(event);
+    }
+  }
+  events.sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0) || b.id - a.id);
+  return { withheld: false, events: events.slice(0, limit), truncated: events.length > limit };
+}
+
 function observation(row, name, args) {
   const id = idOf(row);
   const url = `${SITE}/observations/${id}`;
@@ -150,6 +175,7 @@ function observation(row, name, args) {
     card.media = groups.flatMap((group) => group.results);
     card.media_truncated = groups.some((group) => group.truncated);
   }
+  if (name === "get_observation_discussion") card.discussion = discussion(row, sensitive, args.limit ?? 5);
   return card;
 }
 
@@ -188,8 +214,8 @@ function normalize(name, args, url, payload, retrieved_at) {
     });
     total_unit = "taxa";
   } else {
-    if (name === "get_observation" && !payload.results.length) throw new Error("Public observation not found.");
-    if (name === "get_observation" && (payload.results.length !== 1 || payload.results[0]?.id !== args.id)) {
+    if (singleObservation(name) && !payload.results.length) throw new Error("Public observation not found.");
+    if (singleObservation(name) && (payload.results.length !== 1 || payload.results[0]?.id !== args.id)) {
       throw new Error("iNaturalist returned a different observation than requested.");
     }
     results = payload.results.map((row) => observation(row, name, args));
@@ -208,10 +234,16 @@ export function createClient(options) {
   return {
     async call(name, args = {}) {
       validateArguments(name, args);
+      if (name === "prepare_contribution") {
+        const { kind, ...fields } = args;
+        const input = prepareContribution(kind, fields);
+        const web_url = kind === "comment" ? `${SITE}/observations/${input.observation_id}` : `${SITE}/observations/upload`;
+        return { kind, input, web_url, status: "draft", review: "Review this individual item before submitting it on iNaturalist." };
+      }
       // Stabilize inputs before putting the request in the shared queue.
       const validated = structuredClone(args);
       const url = queryUrl(name, validated);
-      return read(url, (payload, retrievedAt) => normalize(name, validated, url, payload, retrievedAt));
+      return read(url, (payload, retrievedAt) => normalize(name, validated, url, payload, retrievedAt), name === "get_observation_discussion" ? String(validated.limit ?? 5) : "");
     }
   };
 }

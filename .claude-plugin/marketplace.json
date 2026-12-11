@@ -5,6 +5,6 @@
   "plugins": [{
     "name": "inaturalist-agent",
     "source": "./",
-    "description": "Explore public wildlife observations, seasonal counts and media credits."
+    "description": "Explore wildlife records, trace media credits, and prepare your own observations and comments for review."
   }]
 }

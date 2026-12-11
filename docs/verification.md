@@ -1,4 +1,12 @@
-# What was exercised for v0.1.0
+# Release checks
+
+## Account workflows in v0.2.0
+
+- The public API returned observation history including captive and cultivated records and a discussion containing identification and comment entries. The MCP draft tool produced an official web destination with networking disabled.
+- An OAuth test opens a real loopback callback listener and simulates iNaturalist’s token and identity responses. The write tests simulate each iNaturalist response, including a lost response, a changed file, concurrent publish attempts and a partially completed upload.
+- A live authenticated submission requires an approved iNaturalist app and a genuine contribution the account holder intends to publish. Release checks used fixtures for these writes. The Windows credential path uses DPAPI and awaits a native Windows check.
+
+## Field tools in v0.1.0
 
 | Surface | Verification |
 | --- | --- |

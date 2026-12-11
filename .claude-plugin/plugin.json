@@ -1,7 +1,7 @@
 {
   "name": "inaturalist-agent",
-  "version": "0.1.0",
-  "description": "Find public wildlife observations, compare seasons and trace the rights to a field recording.",
+  "version": "0.2.0",
+  "description": "Explore wildlife records, trace media credits, and prepare your own observations and comments for review.",
   "author": {
     "name": "Shane Neeley"
   },
