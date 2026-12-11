@@ -3,7 +3,9 @@ name: inaturalist-field-guide
 description: Find dated iNaturalist sightings for a place, named organism, walk or field guide, with links and identification confidence.
 ---
 
-Build a short field guide someone can actually take outside. Use the iNaturalist MCP tools. In a checkout, `node bin/inat.mjs TOOL 'JSON'` runs the same lookup.
+Build a short field guide someone can actually take outside.
+
+Use the iNaturalist MCP tools or run the same queries with `inat-agent TOOL JSON`. With a browser alone, filter iNaturalist Explore by place, taxon and date, then open each observation to verify its grade and source link. [CLI and MCP setup](https://github.com/Shane-Neeley/inaturalist-agent/blob/v0.2.0/docs/setup.md) · [Explore](https://www.inaturalist.org/observations)
 
 1. Establish a public place and an observation-date window. Use `resolve_places` and, for a named organism, `resolve_taxa`. Check the enclosing region, scientific name and rank before choosing an ID. If two places or taxa still fit, show the choices. A red robin means different birds in different countries.
 2. Use `count_species` for a shortlist and `search_observations` for dated examples. Match the same grade, place and dates across both. For one supplied observation ID, go straight to `get_observation`.

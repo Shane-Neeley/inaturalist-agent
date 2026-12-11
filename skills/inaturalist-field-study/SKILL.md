@@ -5,6 +5,8 @@ description: Compare iNaturalist reporting across seasons or years, inspect a po
 
 Write down the question before looking at the counts. For example, “Did people report bullfrogs more often among Oregon amphibian observations this June than last June?”
 
+Use the iNaturalist MCP tools or `inat-agent TOOL JSON`. In a browser, apply each matched window in Explore, record the displayed count and save both filtered URLs. Report just the comparisons the displayed data support. [CLI and MCP setup](https://github.com/Shane-Neeley/inaturalist-agent/blob/v0.2.0/docs/setup.md) · [Explore](https://www.inaturalist.org/observations)
+
 - Resolve place, focal taxon and enclosing comparison group. Hold place, observed-date windows, quality grade, and other filters constant. For calendar month comparisons record the exact endpoints in each year. For a monthly profile use `seasonality` over an explicit range. A bucket can combine the same calendar month across multiple years.
 - Use `search_observations` with `limit: 1` and take the matching observation **total** for each window. For each focal query run the same filter for the broader group. Report focal / group and the numerator and denominator. Zero denominator means undefined. `count_species` ranks taxa and has a different total unit.
 - Keep reporting effort visible. Many people can report one animal. Weekend trips, a bioblitz, backfilled uploads, repeated observers and a changing grade can shift counts. Inspect a few linked records before choosing a follow-up. A partial page cannot establish how many observers participated across all results.
