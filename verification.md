@@ -4,6 +4,7 @@
 
 - The public API returned observation history including captive and cultivated records and a discussion containing identification and comment entries. The MCP draft tool produced an official web destination with networking disabled.
 - An OAuth test opens a real loopback callback listener and simulates iNaturalist’s token and identity responses. The write tests simulate each iNaturalist response, including a lost response, a changed file, concurrent publish attempts and a partially completed upload.
+- GitHub CI passed on Node 22 and 24 and built the container. A fresh installation of the packed CLI created a local draft. Codex loaded v0.2.0 from the published tag and Claude Code validated the plugin directory. [CI run](https://github.com/Shane-Neeley/inaturalist-agent/actions/runs/48718197875)
 - A live authenticated submission requires an approved iNaturalist app and a genuine contribution the account holder intends to publish. Release checks used fixtures for these writes. The Windows credential path uses DPAPI and awaits a native Windows check.
 
 ## Field tools in v0.1.0
