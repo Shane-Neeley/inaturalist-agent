@@ -1,5 +1,12 @@
 # Release checks
 
+## Distribution in v0.2.1
+
+- We downloaded the public desktop bundle, matched its SHA-256 checksum to the official registry, connected with the MCP SDK and created a private draft. The server advertised all ten tools. [MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Shane-Neeley%2Finaturalist-agent/versions/0.2.1) · [Release workflow](https://github.com/Shane-Neeley/inaturalist-agent/actions/runs/48722139579)
+- With an empty npm cache and no global plugin on the executable path, the command from the VS Code install link retrieved American bullfrog sound 2175670 and its CC0 license. EPRS also found that sound through its own candidate-selection code. [Source observation](https://www.inaturalist.org/observations/404005889)
+- All five skills installed from skills.sh in a clean Codex profile. GitHub Copilot CLI installed the plugin in an isolated profile, and Awesome Copilot's intake passed its independent install and skill checks. [Skills catalog](https://www.skills.sh/shane-neeley/inaturalist-agent) · [Copilot intake results](https://github.com/github/awesome-copilot/issues/7056#issuecomment-7611286999)
+- Antigravity 1.5.28 and Gemini CLI 0.49.0 each installed from the public GitHub URL in a fresh profile. Each loaded five skills and connected to the server backed by the v0.2.1 package. [Google host setup](setup.md#google-antigravity-and-gemini-cli)
+
 ## Account workflows in v0.2.0
 
 - The public API returned observation history including captive and cultivated records and a discussion containing identification and comment entries. The MCP draft tool produced an official web destination with networking disabled.
