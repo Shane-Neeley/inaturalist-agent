@@ -1,0 +1,17 @@
+{
+  "name": "inaturalist-agent",
+  "version": "0.2.1",
+  "description": "Find wildlife sightings, check field recording credits, and prepare your own iNaturalist observations and comments for individual review.",
+  "mcpServers": {
+    "inat": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--ignore-scripts",
+        "--package=https://github.com/Shane-Neeley/inaturalist-agent/releases/download/v0.2.1/inaturalist-agent-0.2.1.tgz",
+        "inat-agent",
+        "mcp"
+      ]
+    }
+  }
+}

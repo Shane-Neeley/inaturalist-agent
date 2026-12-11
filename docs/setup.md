@@ -67,6 +67,26 @@ claude mcp list
 
 Open a fresh session. Try “Find a frog recording I could put in a commercial song. Show the recording credit.” For a checkout without global npm installation, add just the server with `claude mcp add --transport stdio inaturalist -- node /absolute/path/to/inaturalist-agent/bin/inat.mjs mcp`. [Claude Code plugin reference](https://code.claude.com/docs/en/plugins-reference)
 
+## Google Antigravity and Gemini CLI
+
+Install directly from GitHub in the host you use. Both hosts discover five skills and an MCP server named `inat`. On first use, `npx` fetches the published iNaturalist Agent v0.2.1 package. Node.js 22+ and npm must be on the host’s PATH.
+
+**Antigravity**
+
+```sh
+agy plugin install https://github.com/Shane-Neeley/inaturalist-agent
+agy plugin list
+```
+
+**Gemini CLI**
+
+```sh
+gemini extensions install https://github.com/Shane-Neeley/inaturalist-agent --ref main
+gemini extensions list
+```
+
+Try “Which frogs have people recorded near Portland? Link three observations.” [Antigravity plugins](https://antigravity.google/docs/plugins/) and [Gemini CLI extensions](https://geminicli.com/docs/extensions/)
+
 ## OpenCode
 
 OpenCode v2 reads server definitions from `mcp.servers` in your project’s `opencode.json`. Merge this entry into your existing configuration. An absolute path to the executable works when your agent runs with a different PATH from your shell.
