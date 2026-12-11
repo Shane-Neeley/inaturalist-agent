@@ -40,6 +40,8 @@ codex plugin add inaturalist-agent@shane-neeley-wildlife
 codex plugin list --marketplace shane-neeley-wildlife
 ```
 
+If you pinned an earlier release, first run `codex plugin marketplace remove shane-neeley-wildlife`, then run the add and install commands above. Codex treats a different tag as a different marketplace source. Check the installed version in the final listing.
+
 Start a new chat and try “Which owls have people recorded in Oregon? Link me to three observations.” For MCP alone, a checkout also works with `codex mcp add inaturalist -- node /absolute/path/to/inaturalist-agent/bin/inat.mjs mcp`. Use one setup per workspace so the host sees each tool once. [Codex plugin packaging](https://developers.openai.com/plugins/build/plugins)
 
 ## Claude Code
