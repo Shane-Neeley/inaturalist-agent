@@ -4,6 +4,14 @@ Ask your agent for a field guide, a bioblitz recap, or a bullfrog you can legall
 
 **[Try the field desk and watch the 26-second EPRS film](https://shane-neeley.github.io/inaturalist-agent/)** · [Install for your agent](docs/setup.md) · [Managed HTTP setup](docs/remote.md)
 
+Install the [desktop MCP bundle](https://github.com/Shane-Neeley/inaturalist-agent/releases/download/v0.2.1/inaturalist-agent-0.2.1.mcpb), or add the five skills to your agent:
+
+```sh
+npx skills add Shane-Neeley/inaturalist-agent
+```
+
+[Browse the five skills](https://www.skills.sh/shane-neeley/inaturalist-agent) · [VS Code and other install options](docs/setup.md#pick-an-install)
+
 ## A person decides what goes on iNaturalist
 
 **Review every individual observation, identification, and comment.** Bring your own field evidence and make a choice you can explain. Your agent can read the discussion, organize a recording, or help phrase a question. Generic scripted comments and unreviewed machine-generated posts can get an account suspended. People send direct messages themselves. [iNaturalist’s machine-generated content policy](https://www.inaturalist.org/pages/machine_generated_content) · [Community Guidelines](https://www.inaturalist.org/pages/community+guidelines)
@@ -15,7 +23,7 @@ Already signed in? Ask “Read the discussion on my mushroom observation. Draft 
 With Node.js 22 or newer, try the public API from a terminal. No iNaturalist account or API key is needed.
 
 ```sh
-git clone --branch v0.2.0 https://github.com/Shane-Neeley/inaturalist-agent.git
+git clone --branch v0.2.1 https://github.com/Shane-Neeley/inaturalist-agent.git
 cd inaturalist-agent
 node bin/inat.mjs get_observation '{"id":404005889}'
 ```

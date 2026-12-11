@@ -2,12 +2,21 @@
 
 Install Node.js 22 or newer on the machine that will run the agent. The wildlife lookup tools work without an API key. You can prepare a contribution before signing in.
 
+## Pick an install
+
+| Where you work | Install |
+| --- | --- |
+| Claude Desktop or another MCP bundle host | Download the [desktop MCP bundle](https://github.com/Shane-Neeley/inaturalist-agent/releases/download/v0.2.1/inaturalist-agent-0.2.1.mcpb) and open it in your host. The bundle includes the server dependencies. |
+| VS Code with Node.js 22+ | [Open the install preview](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522inaturalist%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522--yes%2522%252C%2522--package%253Dhttps%253A%252F%252Fgithub.com%252FShane-Neeley%252Finaturalist-agent%252Farchive%252Frefs%252Ftags%252Fv0.2.1.tar.gz%2522%252C%2522inat-agent%2522%252C%2522mcp%2522%255D%257D). Review the command, add the server and start it. It fetches the tagged package with npm. |
+| An agent that supports Agent Skills | Run `npx skills add Shane-Neeley/inaturalist-agent` and choose the skills and host. [Browse all five on skills.sh](https://www.skills.sh/shane-neeley/inaturalist-agent) |
+| A host that imports plugin ZIPs | Download [Field Skills for iNaturalist](https://github.com/Shane-Neeley/inaturalist-agent/releases/download/v0.2.1/inaturalist-field-skills-0.2.1.zip). This edition works with public pages or records you provide. |
+
 ## Terminal
 
 Install the tagged release directly from GitHub. The installed command and the agent plugin should use the same release.
 
 ```sh
-npm install --global --ignore-scripts https://github.com/Shane-Neeley/inaturalist-agent/archive/refs/tags/v0.2.0.tar.gz
+npm install --global --ignore-scripts https://github.com/Shane-Neeley/inaturalist-agent/archive/refs/tags/v0.2.1.tar.gz
 inat-agent --version
 inat-agent resolve_taxa '{"query":"Corvus corax","limit":2}'
 ```
@@ -17,7 +26,7 @@ The last command returns candidate taxa, including scientific names and source l
 For development or a machine with restricted package installation, keep a checkout and install its locked dependencies. From the checkout, `node bin/inat.mjs` accepts the same arguments as `inat-agent`.
 
 ```sh
-git clone --branch v0.2.0 https://github.com/Shane-Neeley/inaturalist-agent.git
+git clone --branch v0.2.1 https://github.com/Shane-Neeley/inaturalist-agent.git
 cd inaturalist-agent
 npm ci --ignore-scripts
 npm test
@@ -35,7 +44,7 @@ For a comment or upload, a browser user can finish a portable draft on iNaturali
 With `inat-agent` on the launcher’s PATH, add this repository’s marketplace and install its plugin. The marketplace bundles the skills and tells Codex how to start the MCP server.
 
 ```sh
-codex plugin marketplace add Shane-Neeley/inaturalist-agent --ref v0.2.0
+codex plugin marketplace add Shane-Neeley/inaturalist-agent --ref v0.2.1
 codex plugin add inaturalist-agent@shane-neeley-wildlife
 codex plugin list --marketplace shane-neeley-wildlife
 ```
@@ -49,7 +58,7 @@ Start a new chat and try “Which owls have people recorded in Oregon? Link me t
 Install the command from the Terminal section, then install the skills and server definition into Claude Code.
 
 ```sh
-claude plugin marketplace add https://github.com/Shane-Neeley/inaturalist-agent.git#v0.2.0
+claude plugin marketplace add https://github.com/Shane-Neeley/inaturalist-agent.git#v0.2.1
 claude plugin install inaturalist-agent@shane-neeley-wildlife
 claude plugin list
 claude mcp list
@@ -83,11 +92,11 @@ In an agent image with Node 22+, copy the checkout, run `npm ci --omit=dev --ign
 The supplied Dockerfile runs as the unprivileged `node` user. Build the image from the checkout. Use `-i` for stdio so the agent can exchange MCP messages over the pipe.
 
 ```sh
-docker build -t inaturalist-agent:0.2.0 .
-docker run --rm --read-only inaturalist-agent:0.2.0 tools
-docker run --rm -i --read-only inaturalist-agent:0.2.0
+docker build -t inaturalist-agent:0.2.1 .
+docker run --rm --read-only inaturalist-agent:0.2.1 tools
+docker run --rm -i --read-only inaturalist-agent:0.2.1
 ```
 
-The second command prints the catalog. The third waits for a client. Configure a Docker-capable host with `command: docker` and arguments `["run", "--rm", "-i", "--read-only", "inaturalist-agent:0.2.0"]`. For a host that connects to an HTTPS MCP URL, follow the [remote server guide](remote.md).
+The second command prints the catalog. The third waits for a client. Configure a Docker-capable host with `command: docker` and arguments `["run", "--rm", "-i", "--read-only", "inaturalist-agent:0.2.1"]`. For a host that connects to an HTTPS MCP URL, follow the [remote server guide](remote.md).
 
 If a desktop host reports `inat-agent` missing, check `command -v inat-agent` in your terminal (`where inat-agent` on Windows). Give your host that executable’s PATH or use the absolute checkout entry point above. An empty result is a successful query. A rate-limit error includes the upstream wait when available.
