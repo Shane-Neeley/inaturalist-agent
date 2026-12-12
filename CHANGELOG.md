@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Find the server on Glama or add the GitHub marketplace through the desktop app.
+
 ## December 12, 2026
 
 ### Draft and search fixes (v0.2.3)

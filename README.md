@@ -10,7 +10,7 @@ Install the [desktop MCP bundle](https://github.com/Shane-Neeley/inaturalist-age
 npx skills add Shane-Neeley/inaturalist-agent
 ```
 
-[Browse the five skills](https://www.skills.sh/shane-neeley/inaturalist-agent) · [Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Shane-Neeley%2Finaturalist-agent/versions/latest) · [VS Code and other install options](docs/setup.md#pick-an-install)
+[Browse the five skills](https://www.skills.sh/shane-neeley/inaturalist-agent) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Shane-Neeley%2Finaturalist-agent/versions/latest) · [Glama listing](https://glama.ai/mcp/servers/Shane-Neeley/inaturalist-agent) · [VS Code and other install options](docs/setup.md#pick-an-install)
 
 ## A person decides what goes on iNaturalist
 

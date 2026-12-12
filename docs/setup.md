@@ -44,6 +44,8 @@ For a comment or upload, a browser user can finish a portable draft on iNaturali
 
 With `inat-agent` on the launcher’s PATH, add this repository’s marketplace and install its plugin. The marketplace bundles the skills and tells Codex how to start the MCP server.
 
+In the desktop app, open **Plugins → Add → Add plugin marketplace**. Enter `Shane-Neeley/inaturalist-agent` as **Source**, set **Git ref** to `v0.2.3`, and leave **Sparse paths** empty. Add the marketplace, then install **iNaturalist Agent** from **Shane Neeley Wildlife**. This adds the project’s own catalog. You can also use the terminal.
+
 ```sh
 codex plugin marketplace add Shane-Neeley/inaturalist-agent --ref v0.2.3
 codex plugin add inaturalist-agent@shane-neeley-wildlife
