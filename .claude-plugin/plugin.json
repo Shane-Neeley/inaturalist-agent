@@ -1,0 +1,19 @@
+{
+  "name": "inaturalist-field-skills",
+  "version": "0.2.3",
+  "description": "Five field workflows for wildlife sightings, seasonal comparisons, media credits, bioblitz recaps, and individually reviewed contributions.",
+  "author": {
+    "name": "Shane Neeley"
+  },
+  "homepage": "https://shane-neeley.github.io/inaturalist-agent/",
+  "repository": "https://github.com/Shane-Neeley/inaturalist-agent",
+  "license": "MIT",
+  "keywords": [
+    "wildlife",
+    "citizen science",
+    "field guide",
+    "biodiversity",
+    "iNaturalist"
+  ],
+  "icon": "./assets/bullfrog-icon.png"
+}
