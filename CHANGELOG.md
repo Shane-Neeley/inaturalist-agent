@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Sign out or switch accounts during review and the old prompt can’t post. If a session ends midway through an upload, you can find the existing observation in your draft receipt.
+- Cancel a draft edit while it waits for input and you can still edit it later. A slow editor can’t overwrite a newer change.
+- An empty place search comes back with zero matches. All five skills point to the current setup guide.
+
 ## December 10, 2026
 
 ### Google field kit (v0.2.2)

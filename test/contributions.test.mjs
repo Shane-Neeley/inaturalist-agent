@@ -9,6 +9,7 @@ import { prepareContribution } from '../src/contribution-input.mjs';
 import { publishDraft, runContributionCommand } from '../src/contributions.mjs';
 
 const user = { id: 17, login: 'observer' };
+const activeSession = { account: user, async assertCurrent() {} };
 const comment = { observation_id: 987, body: 'Did the call repeat?\nTwo notes?' };
 const draft = (...args) => runContributionCommand('draft', args);
 const posted = object => Response.json(object, { status: 201 });
@@ -77,7 +78,7 @@ test('posts the exact reviewed comment once and records which account and observ
   await workspace(t);
   const { draft_id: id } = await create('comment', comment);
   const calls = [];
-  const session = { account: user, request(path, init) {
+  const session = { ...activeSession, request(path, init) {
     calls.push([path,init]);
     const { comment: body } = JSON.parse(init.body);
     assert.deepEqual(body, { parent_type: 'Observation', parent_id: 987, body: comment.body });
@@ -101,8 +102,38 @@ test('editing during review invalidates the displayed version', async t => {
     await draft('edit', id, JSON.stringify({ ...comment, body: 'updated' }));
     return phrase;
   });
-  await assert.rejects(() => publishDraft(id, { account: user }, io), /edited during review/);
+  await assert.rejects(() => publishDraft(id, activeSession, io), /edited during review/);
   assert.equal((await draft('show', id)).receipt, null);
+});
+
+test('stdin edits allow other work and cannot overwrite a change made while waiting', async t => {
+  await workspace(t);
+  const { draft_id: id } = await create('comment', comment);
+  const changed = { ...comment, body: 'Field notes from the other editor.' };
+  async function* pendingInput() {
+    await draft('edit', id, JSON.stringify(changed));
+    yield Buffer.from(JSON.stringify(comment));
+  }
+  await assert.rejects(runContributionCommand('draft', ['edit', id, '-'], pendingInput()), /edited during review/);
+  assert.deepEqual((await draft('show', id)).data, changed);
+});
+
+test('a session change during review leaves the draft available for a fresh review', async t => {
+  await workspace(t);
+  const { draft_id: id } = await create('comment', comment);
+  let current = true;
+  const session = {
+    account: user,
+    async assertCurrent() { if (!current) throw new Error('Signed out'); },
+    request() { assert.fail('No write should start'); }
+  };
+  const io = terminal((_, phrase) => {
+    current = false;
+    return phrase;
+  });
+  await assert.rejects(publishDraft(id, session, io), /Signed out/);
+  assert.equal((await draft('show', id)).receipt, null);
+  await draft('edit', id, JSON.stringify(comment));
 });
 
 test('a raced submit or lost response cannot duplicate a post', async t => {
@@ -113,7 +144,7 @@ test('a raced submit or lost response cannot duplicate a post', async t => {
   let posts = 0;
   let release;
   const wait = new Promise(resolve => { release = resolve; });
-  const session = { account: user, async request() {
+  const session = { ...activeSession, async request() {
     posts++;
     latch.write('started');
     await wait;
@@ -144,7 +175,7 @@ test('checks file identity and attaches precisely the reviewed evidence to the c
       return phrase;
     });
     const calls = [];
-    const session = { account: user, async request(endpoint, init) {
+    const session = { ...activeSession, async request(endpoint, init) {
       calls.push(endpoint);
       if (endpoint === '/v1/observations') {
         assert.deepEqual(JSON.parse(init.body), { observation: { observed_on_string: '2025-11-04', geoprivacy: 'private', captive_flag: captive, uuid: id } });
@@ -175,7 +206,7 @@ test('changed source file or an unexpected response never becomes a verified upl
   await assert.rejects(() => publishDraft(id, { account: user }, terminal()), /media changed/);
   await writeFile(path, bytes);
   const endpoints = [];
-  const session = { account: user, request(endpoint, init) {
+  const session = { ...activeSession, request(endpoint, init) {
     endpoints.push(endpoint);
     if (endpoint === '/v1/observations') return posted({ id: 99, uuid: id, user_id: 17 });
     return posted({ id: 13, uuid: init.body.get('observation_photo[uuid]'), photo_id: 15, observation_id: 400 });

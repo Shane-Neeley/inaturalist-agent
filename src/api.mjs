@@ -197,7 +197,8 @@ function normalize(name, args, url, payload, retrieved_at) {
   const base = { source_url: url.href, retrieved_at };
   if (name === "seasonality") return months(payload, base);
   if (!Array.isArray(payload?.results) || !naturalNumber(payload.total_results) ||
-      !Number.isSafeInteger(payload.page) || payload.page < 1 || !Number.isSafeInteger(payload.per_page) || payload.per_page < 1) {
+      !Number.isSafeInteger(payload.page) || payload.page < 1 || !naturalNumber(payload.per_page) ||
+      (payload.per_page === 0 && (payload.total_results !== 0 || payload.results.length !== 0))) {
     throw new Error("iNaturalist returned an invalid results page.");
   }
   const { page, per_page, total_results } = payload;

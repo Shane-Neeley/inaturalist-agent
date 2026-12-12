@@ -106,6 +106,36 @@ test('verified session sends credentials only to official versioned API paths, w
   assert.deepEqual(opts.calls.slice(4), [api + '/v1/comments']);
 });
 
+test('an already verified session stops writes after expiry, replacement or logout', async t => {
+  const opts = await fixture(t);
+  let time = epoch;
+  opts.now = () => time;
+  await runAccountCommand(['login'], opts);
+  const session = await getAccountSession(opts);
+  await session.assertCurrent();
+  time += 2000;
+  const replacement = token.replace(/signature$/, 'newsignature');
+  await runAccountCommand(['login'], {
+    ...opts,
+    fetchImpl: async (url, init) => {
+      if (String(url).endsWith('/users/api_token')) return Response.json({ api_token: replacement });
+      if (String(url).endsWith('/users/me')) return Response.json({ results: [{ id: 43, login: 'another_observer' }] });
+      return opts.fetchImpl(url, init);
+    }
+  });
+  await assert.rejects(session.assertCurrent(), /session changed/);
+  await assert.rejects(session.request('/v1/comments', { method: 'POST' }), /session changed/);
+  await runAccountCommand(['logout'], opts);
+  time += 2000;
+  await assert.rejects(session.request('/v1/observation_sounds', { method: 'POST' }), /session changed/);
+  await runAccountCommand(['login'], opts);
+  const expiring = await getAccountSession(opts);
+  time = exp * 1000;
+  await assert.rejects(expiring.assertCurrent(), /expired/);
+  await assert.rejects(expiring.request('/v1/comments', { method: 'POST' }), /expired/);
+  assert.equal(opts.calls.some(url => url.endsWith('/comments') || url.endsWith('/observation_sounds')), false);
+});
+
 test('missing client ID and browser refusal leave the session signed out', async t => {
   const opts = await fixture(t);
   await assert.rejects(runAccountCommand(['login'], { ...opts, clientId: '' }), /INAT_CLIENT_ID/);

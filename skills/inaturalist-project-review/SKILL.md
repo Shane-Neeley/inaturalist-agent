@@ -5,7 +5,7 @@ description: Summarize an iNaturalist project or bioblitz, compare class outings
 
 Resolve the project by name with `resolve_projects`. Check the title, ID and public page. Confirm that any dates refer to when organisms were observed. If an event lives under an umbrella project, verify the member project or actual event scope before reporting totals.
 
-Use the iNaturalist MCP tools or `inat-agent TOOL JSON`. With a browser alone, open the public project, follow its observations into Explore and save the filtered URL alongside the displayed totals. [CLI and MCP setup](https://github.com/Shane-Neeley/inaturalist-agent/blob/v0.2.0/docs/setup.md) · [Projects](https://www.inaturalist.org/projects)
+Use the iNaturalist MCP tools or `inat-agent TOOL JSON`. With a browser alone, open the public project, follow its observations into Explore and save the filtered URL alongside the displayed totals. [CLI and MCP setup](https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/setup.md) · [Projects](https://www.inaturalist.org/projects)
 
 1. Query `search_observations` for the project and dates with `limit: 1`. Read the observation total and its query URL. Read `count_species` with the same scope for the taxon summary and explain what the returned unit counts. A top-five page and all matching taxa answer different questions.
 2. For ID practice, search again with `quality_grade: "needs_id"` and a small limit. Give the record link and current displayed identification. Ask a concrete question a human could check in the source image, sound or local guide. Discuss uncertainty off-platform. Keep identifications, messages and comments on iNaturalist in human hands. [Community guidance](https://www.inaturalist.org/pages/machine_generated_content)

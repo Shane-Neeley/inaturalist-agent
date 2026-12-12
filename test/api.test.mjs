@@ -133,6 +133,19 @@ test("media licenses and credits belong to individual assets; unmatched siblings
   assert.equal(assets[1].url, null);
 });
 
+test("a place lookup may return a zero page size only when there are no matches", async () => {
+  const empty = harness(() => ok(page([], 0, 1, 0)));
+  const result = await empty.call("resolve_places", { query: "No matching place" });
+  assert.deepEqual(result.results, []);
+  assert.equal(result.total_results, 0);
+  assert.equal(result.has_more, false);
+  assert.equal(result.next_page, null);
+  for (const invalid of [page([], 1, 1, 0), page([taxon], 0, 1, 0), page([], 0, 1, -1)]) {
+    const client = harness(() => ok(invalid));
+    await assert.rejects(client.call("resolve_places", { query: "Oregon" }), /invalid results page/);
+  }
+});
+
 test("an evidence card keeps missing rights and credits unknown and labels partial media lists", async () => {
   const photos = Array.from({ length: 15 }, (_, i) => ({ id: i + 1, url: "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg", license_code: null }));
   const { call } = harness(() => ok(page([{ ...observation, photos }])));

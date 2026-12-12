@@ -67,7 +67,7 @@ async function save(id, name, object) {
     await rename(temp, target);
   } finally { await unlink(temp).catch(error => { if (error.code !== 'ENOENT') throw error; }); }
 }
-async function whileEditable(id, update) {
+async function whileEditable(id, original, update) {
   const lock = join(directory(id), '.editing');
   try { await mkdir(lock, { mode: 0o700 }); }
   catch (error) {
@@ -76,6 +76,9 @@ async function whileEditable(id, update) {
   }
   try {
     if (await readReceipt(id)) throw new Error('This draft was already attempted. Use draft show and check iNaturalist before taking another action.');
+    if (JSON.stringify(await readDraft(id)) !== JSON.stringify(original)) {
+      throw new Error('This draft was edited during review. Review the new version.');
+    }
     return await update();
   } finally { await rmdir(lock); }
 }
@@ -122,12 +125,13 @@ export async function publishDraft(id, session, { input = process.stdin, output 
   const media = kind === 'observation' ? await loadEvidence(data.media) : null;
   if (media && media.metadata.sha256 !== draft.evidence?.sha256) throw new Error('The media changed. Edit the draft and review it again.');
   const { account } = session;
-  const receipt = { draft_id: id, account, state: 'sending', step: kind, attempted_at: new Date().toISOString(),
+  const receipt = { draft_id: id, account, state: 'sending', step: kind,
     url: kind === 'comment' ? obsUrl(data.observation_id) : 'https://www.inaturalist.org/observations?user_id=' + account.id };
   const preview = { account, destination: receipt.url, kind, data, ...(media && { evidence: media.metadata }) };
   if (!await terminalReview(preview, input, output)) return { draft_id: id, state: 'cancelled' };
-  await whileEditable(id, async () => {
-    if (JSON.stringify(await readDraft(id)) !== JSON.stringify(draft)) throw new Error('This draft was edited during review. Review the new version.');
+  await session.assertCurrent();
+  await whileEditable(id, draft, async () => {
+    receipt.attempted_at = new Date().toISOString();
     await save(id, 'receipt', receipt);
   });
   try {
@@ -171,18 +175,18 @@ export async function publishDraft(id, session, { input = process.stdin, output 
   return receipt;
 }
 
-async function cliJson(arg) {
+async function cliJson(arg, input) {
   if (arg !== '-') return JSON.parse(arg);
   const chunks = [];
   let size = 0;
-  for await (const chunk of process.stdin) {
+  for await (const chunk of input) {
     size += chunk.length;
     if (size > 65536) throw new Error('Draft JSON exceeds 64 KiB.');
     chunks.push(chunk);
   }
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
-export async function runContributionCommand(command, args) {
+export async function runContributionCommand(command, args, input = process.stdin) {
   if (command === 'publish' && args.length === 1) {
     if (!process.stdin.isTTY || !process.stderr.isTTY) throw new Error('Publish requires an interactive terminal for review.');
     directory(args[0]);
@@ -191,14 +195,16 @@ export async function runContributionCommand(command, args) {
   if (command !== 'draft') throw new Error(help);
   const [action, key, raw] = args;
   if (action === 'show' && args.length === 2) return { draft_id: key, ...await readDraft(key), receipt: await readReceipt(key) };
-  if (action === 'edit' && args.length === 3) return whileEditable(key, async () => {
-    const { kind } = await readDraft(key);
-    const draft = await payload(kind, await cliJson(raw));
-    await save(key, 'draft', draft);
+  if (action === 'edit' && args.length === 3) {
+    const original = await readDraft(key);
+    if (await readReceipt(key)) throw new Error('This draft was already attempted. Check it with draft show.');
+    // Read stdin and inspect media outside the lock. A competing edit invalidates this snapshot.
+    const draft = await payload(original.kind, await cliJson(raw, input));
+    await whileEditable(key, original, () => save(key, 'draft', draft));
     return { draft_id: key, ...draft };
-  });
+  }
   if (!['comment', 'observation'].includes(action) || args.length !== 2) throw new Error(help);
-  const draft = await payload(action, await cliJson(key));
+  const draft = await payload(action, await cliJson(key, input));
   const id = randomUUID();
   await mkdir(directory(id), { recursive: true, mode: 0o700 });
   await save(id, 'draft', draft);

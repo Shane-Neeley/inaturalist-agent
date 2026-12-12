@@ -103,9 +103,18 @@ async function jsonFrom(response, step) {
   }
 }
 
-async function verifySession(jwt, { fetchImpl = fetch, now = Date.now } = {}) {
+async function verifySession(jwt, { fetchImpl = fetch, now = Date.now, configDir = sessionDirectory() } = {}) {
   const expires_at = expiration(jwt);
-  if (Date.parse(expires_at) <= now()) throw new Error(`The iNaturalist session expired. ${SIGN_IN}`);
+  function checkExpiration() {
+    if (Date.parse(expires_at) <= now()) throw new Error(`The iNaturalist session expired. ${SIGN_IN}`);
+  }
+  checkExpiration();
+  async function assertCurrent() {
+    if (await loadToken(configDir) !== jwt) {
+      throw new Error('The iNaturalist session changed. Check account status and review the draft again.');
+    }
+    checkExpiration();
+  }
   let nextStart = 0;
   async function request(path, { method = 'GET', headers, body } = {}) {
     if (typeof path !== 'string' || !/^\/v[12]\//.test(path) || !['POST', 'GET'].includes(method)) {
@@ -116,6 +125,8 @@ async function verifySession(jwt, { fetchImpl = fetch, now = Date.now } = {}) {
     const start = Math.max(now(), nextStart);
     nextStart = start + 1100;
     if (start > now()) await delay(start - now());
+    // Sign-out can happen during pacing or between creation and attachment.
+    if (method === 'POST') await assertCurrent();
     const authorized = new Headers(headers);
     authorized.set('Authorization', jwt);
     authorized.set('Accept', 'application/json');
@@ -127,7 +138,7 @@ async function verifySession(jwt, { fetchImpl = fetch, now = Date.now } = {}) {
   if (!Number.isSafeInteger(user?.id) || user.id <= 0 || typeof user.login !== 'string' || !user.login) {
     throw new Error('iNaturalist did not return an account identity.');
   }
-  return { account: { id: user.id, login: user.login }, expires_at, request };
+  return { account: { id: user.id, login: user.login }, expires_at, request, assertCurrent };
 }
 
 export async function getAccountSession(options = {}) {
