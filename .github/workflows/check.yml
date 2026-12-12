@@ -20,6 +20,9 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Validate the web skills archive
+        if: matrix.node == 24
+        run: python3 -B -m unittest discover -s test -p test_directory.py
       - name: Try the packed CLI in an empty directory
         run: |
           archive=$(npm pack --silent --pack-destination "$RUNNER_TEMP")
