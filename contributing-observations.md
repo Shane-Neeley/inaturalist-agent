@@ -20,6 +20,8 @@ inat-agent draft comment '{"observation_id":123,"body":"Was the low call at the 
 
 Each command returns a local draft ID. Use it with `inat-agent draft show DRAFT_ID`. To make a correction, run `inat-agent draft edit DRAFT_ID` followed by the complete replacement JSON. Commands that take JSON also accept `-` to read it from standard input.
 
+If an older editor left a draft locked, close the other editors and check `draft show`. If the receipt is `null`, you can use the saved `data` to make a fresh draft. If a receipt exists, check its link on iNaturalist first.
+
 A cloud agent can read the observation thread with `get_observation_discussion` and prepare a portable draft with `prepare_contribution`. Its `input` is the JSON for your local CLI. Its `web_url` opens the native uploader or the exact observation thread. Keep exact coordinates and media with you when working in a shared chat.
 
 For a follow-up session, try “Look at my five most recent Needs ID observations under my public username. Which ones have a question I could answer from my field notes?” Give the agent your answer for one thread and review its comment draft.
@@ -42,6 +44,8 @@ CLI posting requires an approved iNaturalist OAuth app. Use the signed-in browse
 2. Run `inat-agent account status` to verify your username and session expiration. Sessions generally last 24 hours. Repeat login to renew. `inat-agent account logout` removes the local session. [iNaturalist API authentication](https://www.inaturalist.org/pages/api+recommended+practices)
 3. Run `inat-agent publish DRAFT_ID`. Check the displayed account, text, destination and any attached file. Confirm in the terminal when that individual contribution is ready.
 4. Open the returned observation link to verify your comment or media. An upload can create an observation before its attachment finishes. If the outcome is unclear, check the linked observation or your recent activity before attempting another upload. Complete a missing attachment on the existing record.
+
+If you sign out, switch accounts or let the session expire during review, the CLI stops before posting. Check the account and review the draft again. If the session changes between creating an observation and attaching its media, `draft show` gives you the existing observation link.
 
 ### Configure an installation
 
