@@ -20,6 +20,10 @@ class DirectoryPackage(unittest.TestCase):
             subprocess.run([sys.executable, script, out], check=True)
             with ZipFile(next(Path(out).glob("*.zip"))) as bundle:
                 manifest = json.loads((folder / ".claude-plugin/plugin.json").read_text())
+                listing = json.loads(bundle.read("plugin.json"))["extensions"]["com.openai"]["interface"]
+                self.assertEqual(manifest["displayName"], listing["displayName"])
+                self.assertEqual(manifest["privacyPolicyUrl"], listing["privacyPolicyURL"])
+                self.assertNotEqual(manifest["documentationUrl"], manifest["privacyPolicyUrl"])
                 self.assertNotIn("mcpServers", manifest)
                 self.assertTrue((folder / manifest["icon"]).is_file())
                 expected = set(bundle.namelist()) - {"plugin.json"}

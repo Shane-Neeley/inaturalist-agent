@@ -107,7 +107,16 @@ def claude_folder(destination):
     plugin = {key: manifest[key] for key in (
         "name", "version", "description", "author", "homepage", "repository", "license", "keywords"
     )}
-    plugin["icon"] = manifest["extensions"]["com.openai"]["interface"]["logo"]
+    listing = manifest["extensions"]["com.openai"]["interface"]
+    plugin.update(
+        displayName=listing["displayName"],
+        description="Build a field guide, compare wildlife reports, check recording credits, or draft one contribution from your own notes.",
+        icon=listing["logo"],
+        documentationUrl=REPO + "/blob/main/docs/field-skills.md",
+        privacyPolicyUrl=listing["privacyPolicyURL"],
+        supportUrl=listing["supportURL"],
+        termsOfServiceUrl=listing["termsOfServiceURL"],
+    )
     folder = destination / ".claude-plugin"
     folder.mkdir()
     (folder / "plugin.json").write_text(json.dumps(plugin, indent=2) + "\n")
