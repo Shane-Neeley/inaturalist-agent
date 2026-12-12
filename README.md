@@ -46,6 +46,12 @@ Look for sound `2175670`, contributed by **aleosha**, on a research-grade Americ
 | “Recap all of project 225341 for April 25–28, 2025. Include cultivated plants. How many reports and how many species? No names.” | The [project recap](skills/inaturalist-project-review/SKILL.md) should label the filters. Compare the [whole event and wild-only results](docs/verification.md#one-event-two-questions). |
 | “I heard three croaks by the pond at dusk yesterday. I left the recorder in the car. Can I log it?” | A [private draft](skills/inaturalist-contribute/SKILL.md) uses your words, leaves the mystery animal unidentified and points you to **Add** in the web uploader. You decide whether to submit. |
 
+## Sample a biodiversity hotspot
+
+From a checkout of `main`, try `node bin/inat.mjs count_species '{"hotspot_sample":26,"hrank":"species","limit":5}'` to explore the Cape Floristic Region around Overberg, South Africa. Run `node bin/inat.mjs schema search_observations` to see all 49 map numbers from [Figure 4 of the Science Advances study](https://doi.org/10.1126/sciadv.aeg8389).
+
+`search_observations`, `count_species`, `seasonality` and `find_media` accept `hotspot_sample` in place of `place_id`. We chose one [search rectangle](src/hotspot-samples.json) per region and checked each against [Liu et al., Data S5](https://pmc.ncbi.nlm.nih.gov/articles/PMC13860331/). The numbers identify regions and carry no priority order. Report results for the named sample area and cite the source query. Location uncertainty and uneven reporting limit what you can say about an individual record or the wider region.
+
 ## What runs where
 
 - **Codex and Claude Code** have marketplace plugins that bundle five skills and MCP wiring. **OpenCode** uses the same MCP server and skill directories. [Installation commands](docs/setup.md)

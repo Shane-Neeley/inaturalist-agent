@@ -1,3 +1,5 @@
+import samples from "./hotspot-samples.json" with { type: "json" };
+
 const integer = (description, maximum = Number.MAX_SAFE_INTEGER) => ({
   type: "integer", minimum: 1, maximum, description
 });
@@ -9,9 +11,19 @@ const date = (description) => ({ ...string(description, 10), format: "date" });
 const query = string("Name or search term. Check the returned candidates before choosing an ID.");
 const limit = integer("Number of results per page (default 5, maximum 20).", 20);
 const page = integer("One page per call. Keep filters and limit constant when paging.", 50);
+const sampleScope = "Search a local rectangle for a biodiversity hotspot. Use the Figure 4 number from doi:10.1126/sciadv.aeg8389 and omit place_id. Results apply only to this rectangle.";
+const sampleIndex = samples.map(({ id, name }) => `${id} ${name}`).join(", ");
+
+export function hotspotSample(id) {
+  const sample = samples.find(row => row.id === id);
+  if (!sample) throw new Error("Unknown hotspot sample number.");
+  return sample;
+}
+
 const scope = {
   taxon_id: integer("iNaturalist taxon ID. Includes descendants."),
   place_id: integer("iNaturalist place ID."),
+  hotspot_sample: integer(`${sampleScope} See search_observations for the list.`, samples.length),
   project_id: integer("iNaturalist project ID."),
   user_login: { ...string("Public observer login.", 64), pattern: "^[A-Za-z0-9_.-]+$" },
   d1: date("First observed-on date, inclusive, YYYY-MM-DD."),
@@ -20,7 +32,7 @@ const scope = {
   captive: { anyOf: [{ type: "boolean" }, { type: "string", enum: ["any"] }], description: "False (default) selects wild observations. True selects captive or cultivated observations. Use any for a whole project or observer history." }
 };
 const controls = { ...scope, page, limit };
-const scopeFields = ["taxon_id", "place_id", "project_id", "user_login", "d1", "d2"];
+const scopeFields = ["taxon_id", "place_id", "hotspot_sample", "project_id", "user_login", "d1", "d2"];
 const licenses = {
   type: "array", minItems: 1, maxItems: 7, uniqueItems: true,
   description: "Return only individual assets with these licenses. For a commercial remix, start with cc0 and cc-by, then verify the credit.",
@@ -49,7 +61,10 @@ export const toolDefinitions = [
     captive: { type: "boolean", description: "True for a captive animal or cultivated plant." },
     geoprivacy: { type: "string", enum: ["private", "obscured", "open"] }
   }, ["kind"]),
-  tool("search_observations", "Read one page of observations (wild by default) in a taxon, place, project, observer or date scope. The total counts observations.", controls),
+  tool("search_observations", "Read one page of observations (wild by default) in a taxon, place, project, observer or date scope. The total counts observations.", {
+    ...controls,
+    hotspot_sample: integer(`${sampleScope} ${sampleIndex}.`, samples.length)
+  }),
   tool("count_species", "Rank taxa by observation count. The total counts taxa and can include broader IDs. Use hrank=species for a species-level summary.", {
     ...controls,
     hrank: { type: "string", enum: ["species"], description: "Limit the source observations to identifications at species rank or finer. Omit for all ranks." }
@@ -99,6 +114,7 @@ export function validateArguments(name, args) {
     // The contribution normalizer validates kind-specific fields and permits multiline notes.
     if (name !== "prepare_contribution") validateValue(key, value, schema.properties[key]);
   }
-  if (["search_observations", "count_species", "find_media"].includes(name) && !scopeFields.some((key) => Object.hasOwn(args, key))) throw new Error("Supply a taxon, place, project, observer, or observed-on date to scope this query.");
+  if (args.place_id && args.hotspot_sample) throw new Error("Choose either place_id or hotspot_sample.");
+  if (["search_observations", "count_species", "find_media"].includes(name) && !scopeFields.some((key) => Object.hasOwn(args, key))) throw new Error("Supply a taxon, place, hotspot sample, project, observer, or observed-on date to scope this query.");
   if (args.d1 && args.d2 && args.d1 > args.d2) throw new Error("d1 must be on or before d2.");
 }

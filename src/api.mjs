@@ -1,4 +1,4 @@
-import { toolDefinitions, validateArguments } from "./api-schema.mjs";
+import { hotspotSample, toolDefinitions, validateArguments } from "./api-schema.mjs";
 import { prepareContribution } from "./contribution-input.mjs";
 import { createTransport } from "./api-transport.mjs";
 
@@ -42,6 +42,10 @@ function queryUrl(name, args) {
   }
   for (const key of ["taxon_id", "place_id", "project_id", "user_login", "d1", "d2", "quality_grade"]) {
     if (args[key] !== undefined) url.searchParams.set(key, args[key]);
+  }
+  if (args.hotspot_sample) {
+    const { bbox } = hotspotSample(args.hotspot_sample);
+    ["swlat", "swlng", "nelat", "nelng"].forEach((key, i) => url.searchParams.set(key, bbox[i]));
   }
   if (args.captive !== "any") url.searchParams.set("captive", args.captive ?? false);
   if (name === "seasonality") {
@@ -196,6 +200,13 @@ function months(payload, base) {
 
 function normalize(name, args, url, payload, retrieved_at) {
   const base = { source_url: url.href, retrieved_at };
+  if (args.hotspot_sample) {
+    const { id, name: region, sample } = hotspotSample(args.hotspot_sample);
+    base.hotspot_sample = {
+      id, name: region, sample, study_url: "https://doi.org/10.1126/sciadv.aeg8389",
+      scope: "Results cover one local search rectangle. They cannot establish individual hotspot membership or represent the entire region."
+    };
+  }
   if (name === "seasonality") return months(payload, base);
   if (!Array.isArray(payload?.results) || !naturalNumber(payload.total_results) ||
       !Number.isSafeInteger(payload.page) || payload.page < 1 || !naturalNumber(payload.per_page) ||

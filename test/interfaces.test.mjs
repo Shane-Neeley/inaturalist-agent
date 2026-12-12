@@ -52,6 +52,7 @@ test('the packed plugin ships all five skills, their prompts and matching host r
   });
   assert.equal(pack.status, 0, pack.stderr);
   const files = new Set(JSON.parse(pack.stdout)[0].files.map(file => file.path));
+  assert.ok(files.has('src/hotspot-samples.json'));
   for (const name of ['field-guide', 'field-study', 'media', 'project-review', 'contribute']) {
     for (const resource of ['SKILL.md', 'agents/openai.yaml']) {
       const path = `skills/inaturalist-${name}/${resource}`;
@@ -90,6 +91,8 @@ test('official SDK connects over stdio, lists the CLI schemas and calls a real h
     assert.equal(schema.status, 0, schema.stderr);
     const listed = tools.find(tool => tool.name === 'resolve_taxa').inputSchema;
     assert.deepEqual(listed.properties, JSON.parse(schema.stdout).properties);
+    const search = tools.find(tool => tool.name === 'search_observations').inputSchema;
+    assert.match(search.properties.hotspot_sample.description, /49 New Zealand/);
     const result = await client.callTool({ name: 'resolve_taxa', arguments: args });
     assert.ok(!result.isError);
     assert.equal(result.structuredContent.results[0].scientific_name, 'Corvus corax');

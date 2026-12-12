@@ -11,6 +11,8 @@ For a live study, define the comparison first. “What share of Oregon’s wild,
 
 Use the iNaturalist MCP tools or `inat-agent TOOL JSON` if available. A browser alone also works. [CLI and MCP setup](https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/setup.md)
 
+If the person wants to sample a biodiversity hotspot, check whether the `search_observations` schema lists `hotspot_sample`. Use the [Figure 4 map number](https://doi.org/10.1126/sciadv.aeg8389) in place of a place ID. Name the locality and keep its search area fixed across comparisons. Avoid assigning individual records to the hotspot or extrapolating counts to the whole region.
+
 In [Explore](https://www.inaturalist.org/observations), save the count and filtered URL for **each** focal and broader-group query. Two windows with one comparison group need four sources. For a monthly profile, filter by each calendar month in the range. Record exact dates and mark partial months. To combine years, sum the counts for each matching month before calculating the share. For a long series, use an export.
 
 - Resolve place, focal taxon and enclosing comparison group. Match place, dates, grade and wild status within each pair. Check month lengths and partial months across windows. For a monthly profile use `seasonality` over an explicit range. A bucket can combine the same calendar month across multiple years.

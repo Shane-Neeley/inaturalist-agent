@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createClient, toolDefinitions } from "../src/api.mjs";
+import samples from "../src/hotspot-samples.json" with { type: "json" };
 
 const clockStart = Date.UTC(2026, 0, 1);
 const taxon = { id: 42, name: "Corvus brachyrhynchos", preferred_common_name: "American Crow", rank: "species" };
@@ -42,6 +43,10 @@ test("inputs fail locally and advertised tools share an object-based schema", as
     ["count_species", { quality_grade: "research" }], ["find_media", { type: "photo" }],
     ["count_species", { hrank: "species" }], ["count_species", { project_id: 11, hrank: "anything" }],
     ["search_observations", { project_id: 11, hrank: "species" }],
+    ["search_observations", { hotspot_sample: 0 }], ["search_observations", { hotspot_sample: 50 }],
+    ["count_species", { hotspot_sample: 1.5 }], ["find_media", { type: "photo", hotspot_sample: "1" }],
+    ["seasonality", { hotspot_sample: 1, place_id: 10, d1: "2024-01-01", d2: "2024-05-30" }],
+    ["get_observation", { id: 72, hotspot_sample: 1 }],
     ["search_observations", { place_id: 1, page: 51 }], ["search_observations", { d1: "2025-02-29" }],
     ["seasonality", { d1: "2024-02-29" }], ["seasonality", { d1: "2024-04-30", d2: "2024-01-01" }],
     ["search_observations", { user_login: "one,two" }], ["search_observations", { d1: "2024-01-01", captive: "true" }],
@@ -78,6 +83,7 @@ test("request scope survives pagination, and totals retain their unit", async ()
   });
   const scope = { taxon_id: 3, place_id: 9, project_id: 11, user_login: "birder", d1: "2024-02-29", d2: "2024-05-30", quality_grade: "research", page: 2, limit: 1 };
   const obs = await call("search_observations", scope);
+  assert(!Object.hasOwn(obs, "hotspot_sample"));
   assert.equal(obs.page, 2);
   assert.equal(obs.next_page, 3);
   assert.equal(obs.total_results, 902);
@@ -97,6 +103,57 @@ test("request scope survives pagination, and totals retain their unit", async ()
   assert.equal(counts.total_results, 17);
   assert.equal(counts.results[0].count, 880);
   assert(calls[1].time >= calls[0].time + 1100);
+});
+
+test("every hotspot map number selects one distinct, bounded search window", async () => {
+  const { call, calls } = harness(() => ok(page([])));
+  const { description } = toolDefinitions.find(t => t.name === "search_observations").inputSchema.properties.hotspot_sample;
+  assert.equal(samples.length, 49);
+  assert.equal(new Set(samples.map(row => row.bbox.join(","))).size, 49);
+  assert.equal(new Set(samples.map(row => row.name)).size, 49);
+  for (let id = 1; id <= 49; id++) {
+    const { name, sample, bbox } = samples.find(row => row.id === id);
+    assert(name && sample && description.includes(`${id} ${name}`));
+    const [south, west, north, east] = bbox;
+    assert(bbox.every(Number.isFinite) && -90 <= south && south < north && north <= 90 && -180 <= west && west < east && east <= 180);
+    const result = await call("search_observations", { hotspot_sample: id });
+    assert.equal(result.hotspot_sample.id, id);
+    assert.equal(result.hotspot_sample.name, name);
+    assert.equal(result.hotspot_sample.sample, sample);
+    assert.equal(result.hotspot_sample.study_url, "https://doi.org/10.1126/sciadv.aeg8389");
+    const params = new URL(result.source_url).searchParams;
+    for (const key of ["place_id", "hotspot_sample"]) assert(!params.has(key));
+    assert.deepEqual(["swlat", "swlng", "nelat", "nelng"].map(key => params.get(key)), bbox.map(String));
+  }
+  assert.equal(calls.length, 49);
+});
+
+test("one hotspot search window works across tools without changing units, filters or privacy", async () => {
+  const { call, calls } = harness(({ pathname }) => {
+    if (pathname.endsWith("histogram")) return ok({ results: { month_of_year: { 6: 8 } } });
+    if (pathname.endsWith("species_counts")) return ok(page([{ count: 8, taxon }]));
+    return ok(page([{ ...observation, obscured: true, sounds: [sound] }]));
+  });
+  const scope = { hotspot_sample: 26, d1: "2025-06-01", d2: "2025-06-30" };
+  const obs = await call("search_observations", scope);
+  assert.equal(obs.hotspot_sample.name, "Cape Floristic Region");
+  assert.equal(obs.results[0].observer, null);
+  const counts = await call("count_species", { ...scope, hrank: "species" });
+  const months = await call("seasonality", scope);
+  const media = await call("find_media", { ...scope, type: "sound", licenses: ["cc-by"] });
+  assert.equal(counts.total_unit, "taxa");
+  assert.equal(counts.results[0].count, 8);
+  assert.equal(months.total_results, 8);
+  assert.equal(media.results[0].media[0].attribution, sound.attribution);
+  assert.equal(calls[1].url.searchParams.get("hrank"), "species");
+  assert.equal(calls[3].url.searchParams.get("sound_license"), "cc-by");
+  for (const result of [counts, months, media]) {
+    assert.deepEqual(result.hotspot_sample, obs.hotspot_sample);
+    const params = new URL(result.source_url).searchParams;
+    for (const key of ["swlat", "swlng", "nelat", "nelng", "d1", "d2", "captive"]) {
+      assert.equal(params.get(key), calls[0].url.searchParams.get(key));
+    }
+  }
 });
 
 test("whole-project, wild and species-level summaries retain independent scopes and source links", async () => {

@@ -34,6 +34,7 @@ def build(output):
         (stage / "src").mkdir()
         for name in ["mcp", "api", "api-schema", "api-transport", "contribution-input"]:
             shutil.copy(ROOT / "src" / f"{name}.mjs", stage / "src")
+        shutil.copy(ROOT / "src" / "hotspot-samples.json", stage / "src")
         (stage / "server.mjs").write_text(
             "import { startStdio } from './src/mcp.mjs';\nawait startStdio();\n", encoding="utf-8")
         shutil.copy(ROOT / "docs/assets/bullfrog-icon.png", stage / "icon.png")

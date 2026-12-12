@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Explore a local sample in each of 49 biodiversity hotspots. Use the same search area for sightings, species counts, seasonal comparisons and recordings.
+
 ## December 12, 2026
 
 ### Five questions to take outside (v0.2.4)
