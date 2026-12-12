@@ -4,6 +4,7 @@
 
 - Find the server on Glama or add the GitHub marketplace through the desktop app.
 - The field skills explain how to draft one contribution in chat without connecting an account.
+- Get the same five web skills in a small Claude bundle without the server or launch film.
 
 ## December 12, 2026
 

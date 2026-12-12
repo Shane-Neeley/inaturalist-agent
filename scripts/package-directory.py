@@ -1,6 +1,7 @@
 """Build the portable web-based skill edition for plugin-directory upload."""
 import json
 import sys
+import tempfile
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -95,7 +96,29 @@ def build(destination):
     return archive
 
 
+def claude_folder(destination):
+    """Stage just the reviewed web skills for the Claude Directory branch."""
+    destination.mkdir(parents=True, exist_ok=False)
+    with tempfile.TemporaryDirectory() as tmp, ZipFile(build(Path(tmp))) as bundle:
+        manifest = json.loads(bundle.read("plugin.json"))
+        for path in bundle.namelist():
+            if path != "plugin.json":
+                bundle.extract(path, destination)
+    plugin = {key: manifest[key] for key in (
+        "name", "version", "description", "author", "homepage", "repository", "license", "keywords"
+    )}
+    plugin["icon"] = manifest["extensions"]["com.openai"]["interface"]["logo"]
+    folder = destination / ".claude-plugin"
+    folder.mkdir()
+    (folder / "plugin.json").write_text(json.dumps(plugin, indent=2) + "\n")
+    (destination / "README.md").write_bytes((ROOT / "docs/field-skills.md").read_bytes())
+    return destination
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("Usage: python3 scripts/package-directory.py OUTPUT_DIRECTORY")
-    print(build(Path(sys.argv[1])))
+    if len(sys.argv) == 2:
+        print(build(Path(sys.argv[1])))
+    elif len(sys.argv) == 3 and sys.argv[1] == "--claude":
+        print(claude_folder(Path(sys.argv[2])))
+    else:
+        raise SystemExit("Usage: python3 scripts/package-directory.py [--claude] OUTPUT_DIRECTORY")

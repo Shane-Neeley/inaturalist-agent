@@ -12,6 +12,23 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DirectoryPackage(unittest.TestCase):
+    def test_claude_folder_matches_web_skills(self):
+        with tempfile.TemporaryDirectory() as out:
+            folder = Path(out) / "claude"
+            script = ROOT / "scripts/package-directory.py"
+            subprocess.run([sys.executable, script, "--claude", folder], check=True)
+            subprocess.run([sys.executable, script, out], check=True)
+            with ZipFile(next(Path(out).glob("*.zip"))) as bundle:
+                manifest = json.loads((folder / ".claude-plugin/plugin.json").read_text())
+                self.assertNotIn("mcpServers", manifest)
+                self.assertTrue((folder / manifest["icon"]).is_file())
+                expected = set(bundle.namelist()) - {"plugin.json"}
+                for name in expected:
+                    self.assertEqual((folder / name).read_bytes(), bundle.read(name))
+                files = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
+                self.assertEqual(files, expected | {".claude-plugin/plugin.json", "README.md"})
+                self.assertTrue(all((folder / name).stat().st_size < 5 * 1024**2 for name in files))
+
     def test_skills_only_archive(self):
         with tempfile.TemporaryDirectory() as out:
             subprocess.run([sys.executable, ROOT / "scripts/package-directory.py", out], check=True)

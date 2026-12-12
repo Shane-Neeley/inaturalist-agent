@@ -16,6 +16,8 @@ For a release, test the packed install and clients, check the changelog, then ta
 
 Catalogs that pin a release need its tag, commit and the matching icon. For ClawHub, unpack the release's npm archive and publish it as a `bundle-plugin` to preserve the [MIT license](LICENSE). ClawHub requires an authenticated publisher for the first release. Each media asset keeps its own credit, source and license. [ClawHub publishing](https://docs.openclaw.ai/clawhub/publishing) · [Media credits](docs/credits.md)
 
+Build both skills-only packages from the same reviewed source revision. Run `python3 scripts/package-directory.py OUT` for the OpenAI ZIP and `python3 scripts/package-directory.py --claude OUT/claude` for a fresh Claude directory. Run `python3 -B -m unittest discover -s test -p test_directory.py` and validate the generated manifest before updating the `field-skills` branch with just the Claude folder contents. Keep the full MCP plugin on `main`. Increment the version for each directory release.
+
 The [project site](https://shane-neeley.github.io/inaturalist-agent/) publishes the root of `gh-pages`. Edit `docs/` on `main`, test the page at desktop and phone widths, then run `git subtree push --prefix=docs origin gh-pages` from the tested checkout. Check that the deployed film plays with its caption track.
 
 For account features, preserve individual human curation, keep account writes out of shared MCP, and test API writes with fixtures. Use real first-hand observations only when the person intends to publish them. [iNaturalist community policy](https://www.inaturalist.org/pages/machine_generated_content)
