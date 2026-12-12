@@ -1,7 +1,7 @@
 {
   "name": "inaturalist-field-skills",
   "version": "0.2.3",
-  "description": "Five field workflows for wildlife sightings, seasonal comparisons, media credits, bioblitz recaps, and individually reviewed contributions.",
+  "description": "Build a field guide, compare wildlife reports, check recording credits, or draft one contribution from your own notes.",
   "author": {
     "name": "Shane Neeley"
   },
@@ -15,5 +15,10 @@
     "biodiversity",
     "iNaturalist"
   ],
-  "icon": "./assets/bullfrog-icon.png"
+  "displayName": "Field Skills for iNaturalist",
+  "icon": "./assets/bullfrog-icon.png",
+  "documentationUrl": "https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/field-skills.md",
+  "privacyPolicyUrl": "https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/privacy.md",
+  "supportUrl": "https://github.com/Shane-Neeley/inaturalist-agent/issues",
+  "termsOfServiceUrl": "https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/terms.md"
 }
