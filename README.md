@@ -4,7 +4,7 @@ Ask your agent for a field guide, a bioblitz recap, or a bullfrog you can legall
 
 **[Try the field desk and watch the 26-second EPRS film](https://shane-neeley.github.io/inaturalist-agent/)** · [Install for your agent](docs/setup.md) · [Managed HTTP setup](docs/remote.md)
 
-Install the [desktop MCP bundle](https://github.com/Shane-Neeley/inaturalist-agent/releases/download/v0.2.2/inaturalist-agent-0.2.2.mcpb), or add the five skills to your agent:
+Install the [desktop MCP bundle](https://github.com/Shane-Neeley/inaturalist-agent/releases/download/v0.2.3/inaturalist-agent-0.2.3.mcpb), or add the five skills to your agent:
 
 ```sh
 npx skills add Shane-Neeley/inaturalist-agent
@@ -23,7 +23,7 @@ Already signed in? Ask “Read the discussion on my mushroom observation. Draft 
 With Node.js 22 or newer, try the public API from a terminal. No iNaturalist account or API key is needed.
 
 ```sh
-git clone --branch v0.2.2 https://github.com/Shane-Neeley/inaturalist-agent.git
+git clone --branch v0.2.3 https://github.com/Shane-Neeley/inaturalist-agent.git
 cd inaturalist-agent
 node bin/inat.mjs get_observation '{"id":404005889}'
 ```

@@ -1,6 +1,6 @@
 {
   "name": "inaturalist-agent",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Explore wildlife records, trace media credits, and prepare your own observations and comments for review.",
   "type": "module",
   "exports": "./src/api.mjs",

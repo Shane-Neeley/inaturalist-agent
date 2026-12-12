@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## December 12, 2026
+
+### Draft and search fixes (v0.2.3)
 
 - Sign out or switch accounts during review and the old prompt can’t post. If a session ends midway through an upload, you can find the existing observation in your draft receipt.
 - Cancel a draft edit while it waits for input and you can still edit it later. A slow editor can’t overwrite a newer change.
