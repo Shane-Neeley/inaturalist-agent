@@ -30,10 +30,12 @@ function runCli(argv, input) {
   return spawnSync(process.execPath, ['--import', preload, cli, ...argv], { input, encoding: 'utf8' });
 }
 
-test('Google hosts ship their manifests, logo and matching release command', () => {
+test('the packed plugin ships all five skills, their prompts and matching host releases', () => {
   const root = new URL('../', import.meta.url);
   const json = file => JSON.parse(readFileSync(new URL(file, root)));
   const { version } = json('package.json');
+  assert.equal(json('plugin.json').version, version);
+  assert.equal(json('.claude-plugin/plugin.json').version, version);
   const gemini = json('gemini-extension.json');
   const antigravity = json('.antigravity-plugin/plugin.json');
   assert.equal(gemini.version, version);
@@ -50,6 +52,12 @@ test('Google hosts ship their manifests, logo and matching release command', () 
   });
   assert.equal(pack.status, 0, pack.stderr);
   const files = new Set(JSON.parse(pack.stdout)[0].files.map(file => file.path));
+  for (const name of ['field-guide', 'field-study', 'media', 'project-review', 'contribute']) {
+    for (const resource of ['SKILL.md', 'agents/openai.yaml']) {
+      const path = `skills/inaturalist-${name}/${resource}`;
+      assert.ok(files.has(path), `npm archive missing ${path}`);
+    }
+  }
   for (const file of ['gemini-extension.json', '.antigravity-plugin/plugin.json', 'mcp_config.json', antigravity.logo]) {
     assert.ok(files.has(file), `npm archive missing ${file}`);
   }

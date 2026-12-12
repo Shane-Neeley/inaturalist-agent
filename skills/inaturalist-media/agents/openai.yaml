@@ -1,0 +1,4 @@
+interface:
+  display_name: "iNaturalist Media Credits"
+  short_description: "Find a photo or sound and check its own license"
+  default_prompt: "Use $inaturalist-media to check whether I can sample sound 2175670 from observation 404005889 on a paid record and write a credit."

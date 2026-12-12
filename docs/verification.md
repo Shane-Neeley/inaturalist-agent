@@ -1,5 +1,23 @@
 # Release checks
 
+## One event, two questions
+
+The [2025 Greater Portland–Vancouver City Nature Challenge](https://www.inaturalist.org/projects/225341) ran April 25–28. These are public results retrieved December 12, 2026 for the same observed dates and all grades. Each figure links to its query.
+
+| Scope | Observations | Taxa at all ranks | Species-level tally |
+| --- | ---: | ---: | ---: |
+| Entire project | [8,437](https://api.inaturalist.org/v2/observations?project_id=225341&d1=2025-04-25&d2=2025-04-28&per_page=1&fields=id) | [1,297](https://api.inaturalist.org/v2/observations/species_counts?project_id=225341&d1=2025-04-25&d2=2025-04-28&per_page=1) | [1,143](https://api.inaturalist.org/v2/observations/species_counts?project_id=225341&d1=2025-04-25&d2=2025-04-28&hrank=species&per_page=1) |
+| Wild only | [7,486](https://api.inaturalist.org/v2/observations?project_id=225341&d1=2025-04-25&d2=2025-04-28&captive=false&per_page=1&fields=id) | [1,084](https://api.inaturalist.org/v2/observations/species_counts?project_id=225341&d1=2025-04-25&d2=2025-04-28&captive=false&per_page=1) | [953](https://api.inaturalist.org/v2/observations/species_counts?project_id=225341&d1=2025-04-25&d2=2025-04-28&captive=false&hrank=species&per_page=1) |
+
+Read `total_results` even when the query returns only one example. A record identified just to genus can contribute to the unrestricted tally. The species-level column uses the API's `hrank=species` filter on observations and counts the taxa returned for IDs at species rank or finer. New uploads and revised IDs can change these figures.
+
+To reproduce the whole-event recap, use the same dates and project for both calls. For wild observations change `"any"` to `false` in both.
+
+```sh
+inat-agent search_observations '{"project_id":225341,"d1":"2025-04-25","d2":"2025-04-28","captive":"any","limit":1}'
+inat-agent count_species '{"project_id":225341,"d1":"2025-04-25","d2":"2025-04-28","captive":"any","hrank":"species","limit":1}'
+```
+
 ## Distribution in v0.2.1
 
 - We downloaded the public desktop bundle, matched its SHA-256 checksum to the official registry, connected with the MCP SDK and created a private draft. The server advertised all ten tools. [MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Shane-Neeley%2Finaturalist-agent/versions/0.2.1) · [Release workflow](https://github.com/Shane-Neeley/inaturalist-agent/actions/runs/48722139579)

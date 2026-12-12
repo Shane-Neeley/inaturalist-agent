@@ -4,6 +4,8 @@ Bring an original photo or field recording, or a question for one observation. Y
 
 ## Draft one item
 
+If you heard or saw something without recording it, ask for a written draft and choose [Add](https://help.inaturalist.org/en/support/solutions/articles/151000192921-how-to-make-an-observation) in the [web uploader](https://www.inaturalist.org/observations/upload). A record without a photo or sound is [Casual grade](https://help.inaturalist.org/en/support/solutions/articles/151000169929-are-observations-required-to-have-images-or-sounds-). The CLI and MCP observation drafts require a file.
+
 Use one JPEG, PNG, WAV or MP3 up to 20 MiB from your encounter. Substitute your local file path and the actual observation date. The example leaves the species open.
 
 ```sh

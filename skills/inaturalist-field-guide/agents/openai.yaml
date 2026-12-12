@@ -1,0 +1,4 @@
+interface:
+  display_name: "iNaturalist Field Guide"
+  short_description: "Build a pocket guide from dated wildlife records"
+  default_prompt: "Use $inaturalist-field-guide to make a three-owl card from June 2025 Oregon sightings, with one dated observation per species and no nest locations."

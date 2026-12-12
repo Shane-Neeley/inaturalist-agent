@@ -1,0 +1,4 @@
+interface:
+  display_name: "iNaturalist Observation Drafts"
+  short_description: "Draft an observation or reply from your own notes"
+  default_prompt: "Use $inaturalist-contribute to draft one note for my review. I heard three croaks by a pond at dusk yesterday and have no recording."

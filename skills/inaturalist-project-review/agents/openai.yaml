@@ -1,0 +1,4 @@
+interface:
+  display_name: "iNaturalist Project Recap"
+  short_description: "Recap a bioblitz or pick a classroom ID question"
+  default_prompt: "Use $inaturalist-project-review to recap all of project 225341 for April 25–28, 2025, with observation and species counts and no participant names."

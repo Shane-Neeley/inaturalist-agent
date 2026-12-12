@@ -17,7 +17,7 @@ const scope = {
   d1: date("First observed-on date, inclusive, YYYY-MM-DD."),
   d2: date("Last observed-on date, inclusive, YYYY-MM-DD."),
   quality_grade: { type: "string", enum: ["research", "needs_id", "casual"] },
-  captive: { anyOf: [{ type: "boolean" }, { type: "string", enum: ["any"] }], description: "False (default) selects wild observations. True selects captive or cultivated observations. Use any for a full observer history." }
+  captive: { anyOf: [{ type: "boolean" }, { type: "string", enum: ["any"] }], description: "False (default) selects wild observations. True selects captive or cultivated observations. Use any for a whole project or observer history." }
 };
 const controls = { ...scope, page, limit };
 const scopeFields = ["taxon_id", "place_id", "project_id", "user_login", "d1", "d2"];
@@ -49,8 +49,11 @@ export const toolDefinitions = [
     captive: { type: "boolean", description: "True for a captive animal or cultivated plant." },
     geoprivacy: { type: "string", enum: ["private", "obscured", "open"] }
   }, ["kind"]),
-  tool("search_observations", "Read one page of wild observation evidence in a taxon, place, project, observer or date scope. The total counts observations.", controls),
-  tool("count_species", "Get iNaturalist's species-count taxa ranked by observation count. The total counts taxa. Supply a scope.", controls),
+  tool("search_observations", "Read one page of observations (wild by default) in a taxon, place, project, observer or date scope. The total counts observations.", controls),
+  tool("count_species", "Rank taxa by observation count. The total counts taxa and can include broader IDs. Use hrank=species for a species-level summary.", {
+    ...controls,
+    hrank: { type: "string", enum: ["species"], description: "Limit the source observations to identifications at species rank or finer. Omit for all ranks." }
+  }),
   tool("seasonality", "Count observations by calendar month across an inclusive date window. Use matching filters across periods to interpret reporting effort.", scope, ["d1", "d2"]),
   tool("find_media", "Find observations with photos or sound, with each matching asset's own license and credit. The total counts candidate observations.", {
     ...controls, type: { type: "string", enum: ["photo", "sound"] }, licenses

@@ -6,7 +6,9 @@ Use the person's own words and evidence. [iNaturalist requires a human decision 
 
 1. Ask what the person saw or heard, when it happened and what evidence they collected. Keep locations broad in chat. Leave uncertain dates and identifications open. A person who can vouch for “frog” can start there.
 2. Draft a short description in the conversation. Separate what the observer noticed from questions and missing details. Never create or alter evidence.
-3. Link the [official uploader](https://www.inaturalist.org/observations/upload). The observer adds the original photo or sound and checks its metadata, date, location privacy, wild or captive status, license and wording before deciding whether to submit.
+3. Link the [official uploader](https://www.inaturalist.org/observations/upload). The observer adds any original photo or sound and checks metadata, date, location privacy, wild or captive status, license and wording before deciding whether to submit.
+
+**No media?** A person can [choose Add](https://help.inaturalist.org/en/support/solutions/articles/151000192921-how-to-make-an-observation) in the uploader to record an encounter with [Casual grade](https://help.inaturalist.org/en/support/solutions/articles/151000169929-are-observations-required-to-have-images-or-sounds-). For “I heard three low croaks by the pond at dusk,” keep those words, leave the ID open and confirm the local date. Never substitute a recording found online.
 
 ## A comment
 

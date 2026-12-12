@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "inaturalist-agent",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Explore wildlife records, trace media credits, and prepare your own observations and comments for review.",
   "author": {
     "name": "Shane Neeley"
@@ -15,11 +15,11 @@
         "displayName": "iNaturalist Agent",
         "shortDescription": "Wildlife with source links",
         "developerName": "Shane Neeley",
-        "category": "Research",
+        "category": "Education & Research",
         "defaultPrompt": [
-          "Which owls have people recorded in Oregon?",
-          "Find a frog recording I can remix and show me the credit.",
-          "Read this observation’s discussion and draft a reply from my field notes."
+          "Show me three owls recorded in Oregon in June 2025. Link one dated record per species.",
+          "Can I loop sound 2175670 from observation 404005889 for a paid record? Write the credit.",
+          "I heard three croaks at dusk yesterday. No recording. Can I log it? Draft just what I heard."
         ],
         "logo": "./docs/assets/bullfrog-icon.jpg",
         "composerIcon": "./docs/assets/bullfrog-icon.jpg"

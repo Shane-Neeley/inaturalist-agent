@@ -1,0 +1,4 @@
+interface:
+  display_name: "iNaturalist Field Study"
+  short_description: "Compare sightings across months or seasons"
+  default_prompt: "Use $inaturalist-field-study to compare the American bullfrog share of wild, research-grade Oregon amphibian observations in June 2024 and June 2025."

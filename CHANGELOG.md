@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## December 12, 2026
+
+### Five questions to take outside (v0.2.4)
+
+- Try a pocket owl guide, check a sample for a song or turn field notes into a draft even if you left the recorder in the car.
+- Ask how many species people found at a bioblitz. You can now leave out broad IDs like “oak” and choose the whole event or just wild observations.
+- Compare two months from your own counts, even when sightings rose and their share fell.
+
+### Finding the skills
+
 - Find the server on Glama or add the GitHub marketplace through the desktop app.
 - The field skills explain how to draft one contribution in chat without connecting an account.
 - Get the five web skills in a small Claude bundle with a guide to public lookups and private drafts.

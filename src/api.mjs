@@ -52,6 +52,7 @@ function queryUrl(name, args) {
   url.searchParams.set("per_page", limit);
   url.searchParams.set("page", args.page ?? 1);
   if (name === "count_species") {
+    if (args.hrank) url.searchParams.set("hrank", args.hrank);
     url.searchParams.set("fields", `(count:!t,taxon:${TAXON})`);
     return url;
   }

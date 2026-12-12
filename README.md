@@ -4,11 +4,17 @@ Ask your agent for a field guide, a bioblitz recap, or a bullfrog you can legall
 
 **[Try the field desk and watch the 26-second EPRS film](https://shane-neeley.github.io/inaturalist-agent/)** · [Install for your agent](docs/setup.md) · [Managed HTTP setup](docs/remote.md)
 
-Install the [desktop MCP bundle](https://github.com/Shane-Neeley/inaturalist-agent/releases/download/v0.2.3/inaturalist-agent-0.2.3.mcpb), or add the five skills to your agent:
+Install the [desktop MCP bundle](https://github.com/Shane-Neeley/inaturalist-agent/releases/download/v0.2.4/inaturalist-agent-0.2.4.mcpb), or add the five skills to your agent:
 
 ```sh
 npx skills add Shane-Neeley/inaturalist-agent
 ```
+
+Choose your agent and open a fresh chat. The skills can work from public pages or records you provide. The command installs the instructions. For direct API queries, [connect the MCP server](docs/setup.md) too.
+
+**Try this without an account.** “We had 4 bullfrog observations in 80 amphibian reports in June and 6 in 150 in July. Did the bullfrogs have a better month? Write one sentence for the club newsletter.”
+
+> We logged more bullfrog sightings in July, but their share of amphibian reports fell from 5% to 4%, so we can’t tell how the frogs themselves did.
 
 [Browse the five skills](https://www.skills.sh/shane-neeley/inaturalist-agent) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Shane-Neeley%2Finaturalist-agent/versions/latest) · [Glama listing](https://glama.ai/mcp/servers/Shane-Neeley/inaturalist-agent) · [VS Code and other install options](docs/setup.md#pick-an-install)
 
@@ -23,30 +29,24 @@ Already signed in? Ask “Read the discussion on my mushroom observation. Draft 
 With Node.js 22 or newer, try the public API from a terminal. No iNaturalist account or API key is needed.
 
 ```sh
-git clone --branch v0.2.3 https://github.com/Shane-Neeley/inaturalist-agent.git
+git clone --branch v0.2.4 https://github.com/Shane-Neeley/inaturalist-agent.git
 cd inaturalist-agent
 node bin/inat.mjs get_observation '{"id":404005889}'
 ```
 
 Look for sound `2175670`, contributed by **aleosha**, on a research-grade American bullfrog observation. The sound carries **CC0**. In the film you'll hear the original call, then what EPRS did with it. The two frogs in the picture came from a different observation. **Nell Cant** took that photo, under **CC BY 4.0**. [Field recording](https://www.inaturalist.org/observations/404005889) · [Photo](https://www.inaturalist.org/photos/161936314) · [Credits and edits](docs/credits.md) · [YouTube Short](https://www.youtube.com/shorts/mY2PWMVW340)
 
-## Pick a job
+## Five things to try
 
-| Ask your agent | What it does |
+| Ask your agent | What to check |
 | --- | --- |
-| “Give me three birds people recorded in Oregon in June. I'm taking a class outside.” | Resolves the region, finds dated examples and returns a [field guide](skills/inaturalist-field-guide/SKILL.md). |
-| “Did people report more bullfrogs this June or just more amphibians?” | Compares matched windows, counts focal and comparison reports, and records the [denominator](skills/inaturalist-field-study/SKILL.md). |
-| “Find a pond recording I can cut up for a song. The pond gets points for timing.” | Checks each sound's license and gives the editor a [source and audition workflow](skills/inaturalist-media/SKILL.md). |
-| “Summarize our bioblitz. Keep student names out of the report.” | Resolves the event, counts taxa and observations separately, and prepares a [project recap](skills/inaturalist-project-review/SKILL.md). |
-| “I recorded a frog. Help me upload it. I can personally vouch for ‘frog.’” | Prepares an observation from your original recording, date, and notes for [individual review](skills/inaturalist-contribute/SKILL.md). |
+| “Make a pocket card for three owls recorded in Oregon in June 2025. Give me a date and a link for each. Skip nest locations.” | A [field guide](skills/inaturalist-field-guide/SKILL.md) might include a [Barred Owl](https://www.inaturalist.org/observations/342762230), a [Great Horned Owl](https://www.inaturalist.org/observations/294126120) and an [American Barn Owl](https://www.inaturalist.org/observations/293966995). |
+| “What share of Oregon’s wild, research-grade amphibian reports were American bullfrogs in June 2024 and June 2025?” | The [field study](skills/inaturalist-field-study/SKILL.md) should give two fractions and [four sources](docs/assets/oregon-junes.json). The numbers can change as people add old records. |
+| “Can we loop sound 2175670 on observation 404005889 for a paid record? Give me a liner note.” | The [media check](skills/inaturalist-media/SKILL.md) should credit the upload and verify the sound itself. The [frog photo](docs/credits.md) has a different license. |
+| “Recap all of project 225341 for April 25–28, 2025. Include cultivated plants. How many reports and how many species? No names.” | The [project recap](skills/inaturalist-project-review/SKILL.md) should label the filters. Compare the [whole event and wild-only results](docs/verification.md#one-event-two-questions). |
+| “I heard three croaks by the pond at dusk yesterday. I left the recorder in the car. Can I log it?” | A [private draft](skills/inaturalist-contribute/SKILL.md) uses your words, leaves the mystery animal unidentified and points you to **Add** in the web uploader. You decide whether to submit. |
 
 ## What runs where
-
-After installing the CLI, Claude Code users can install the bundled skills from inside a session:
-
-```text
-/plugin install inaturalist-agent --marketplace Shane-Neeley/inaturalist-agent
-```
 
 - **Codex and Claude Code** have marketplace plugins that bundle five skills and MCP wiring. **OpenCode** uses the same MCP server and skill directories. [Installation commands](docs/setup.md)
 - **CLI and JavaScript** share the API client. `node bin/inat.mjs tools` lists the tools. `node bin/inat.mjs schema find_media` prints the arguments. Import `createClient` from `./src/api.mjs` for a long-lived application with a shared queue and cache. [Consumer examples](docs/integrations.md)

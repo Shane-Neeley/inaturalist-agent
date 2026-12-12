@@ -40,6 +40,8 @@ test("inputs fail locally and advertised tools share an object-based schema", as
     ["resolve_places", { query: "  " }], ["resolve_taxa", { query: "crow", limit: 0 }],
     ["resolve_taxa", { query: "owl", next_url: "https://invalid.example" }], ["get_observation", []],
     ["count_species", { quality_grade: "research" }], ["find_media", { type: "photo" }],
+    ["count_species", { hrank: "species" }], ["count_species", { project_id: 11, hrank: "anything" }],
+    ["search_observations", { project_id: 11, hrank: "species" }],
     ["search_observations", { place_id: 1, page: 51 }], ["search_observations", { d1: "2025-02-29" }],
     ["seasonality", { d1: "2024-02-29" }], ["seasonality", { d1: "2024-04-30", d2: "2024-01-01" }],
     ["search_observations", { user_login: "one,two" }], ["search_observations", { d1: "2024-01-01", captive: "true" }],
@@ -95,6 +97,28 @@ test("request scope survives pagination, and totals retain their unit", async ()
   assert.equal(counts.total_results, 17);
   assert.equal(counts.results[0].count, 880);
   assert(calls[1].time >= calls[0].time + 1100);
+});
+
+test("whole-project, wild and species-level summaries retain independent scopes and source links", async () => {
+  const { call, calls } = harness(({ searchParams: params }) => {
+    const wild = params.get("captive") === "false";
+    const species = params.get("hrank") === "species";
+    return ok(page([{ count: 2, taxon }], (wild ? 4 : 7) - (species ? 1 : 0), 1, 1));
+  });
+  const project = { project_id: 42, d1: "2025-04-25", d2: "2025-04-28", limit: 1 };
+  for (const [filters, expected] of [
+    [{}, 4], [{ hrank: "species" }, 3], [{ captive: "any" }, 7], [{ captive: "any", hrank: "species" }, 6]
+  ]) {
+    const result = await call("count_species", { ...project, ...filters });
+    assert.equal(result.total_results, expected);
+    assert.equal(result.total_unit, "taxa");
+    const params = new URL(result.source_url).searchParams;
+    for (const key of ["project_id", "d1", "d2"]) assert.equal(params.get(key), String(project[key]));
+    assert.equal(params.get("captive"), filters.captive ? null : "false");
+    assert.equal(params.get("hrank"), filters.hrank ?? null);
+    assert.equal(params.has("quality_grade"), false);
+  }
+  assert.equal(calls.length, 4);
 });
 
 test("sensitive flags and free-text locality never yield a pin, observer or precise date", async () => {
