@@ -5,6 +5,7 @@
 - Find the server on Glama or add the GitHub marketplace through the desktop app.
 - The field skills explain how to draft one contribution in chat without connecting an account.
 - Get the five web skills in a small Claude bundle with a guide to public lookups and private drafts.
+- Compare outings within a project or reports across months, with a source for each count.
 
 ## December 12, 2026
 

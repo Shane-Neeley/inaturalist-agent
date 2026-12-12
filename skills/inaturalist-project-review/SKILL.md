@@ -1,9 +1,11 @@
 ---
 name: inaturalist-project-review
-description: Summarize an iNaturalist project or bioblitz, compare class outings, or prepare a human identification review queue.
+description: Summarize a named iNaturalist project or bioblitz, compare outings within that project, or prepare an identification review queue for people.
 ---
 
 Resolve the project by name with `resolve_projects`. Check the title, ID and public page. Confirm that any dates refer to when organisms were observed. If an event lives under an umbrella project, verify the member project or actual event scope before reporting totals.
+
+For two outings in one project, repeat the same observation and taxon queries with each outing's dates and retain all four source links. For a place or taxon across seasons without a project, use the field-study workflow instead.
 
 Use the iNaturalist MCP tools or `inat-agent TOOL JSON`. With a browser alone, open the public project, follow its observations into Explore and save the filtered URL alongside the displayed totals. [CLI and MCP setup](https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/setup.md) · [Projects](https://www.inaturalist.org/projects)
 
