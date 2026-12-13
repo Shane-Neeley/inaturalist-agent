@@ -81,10 +81,11 @@ def build(destination):
             if skill.parent.name == "inaturalist-contribute":
                 instructions = (ROOT / "docs/field-drafts.md").read_text()
             else:
-                # Replace the dual CLI/web setup paragraph with this edition's web route.
+                # The web edition has neither the local setup nor the MCP hotspot parameter.
                 instructions = "\n\n".join(
                     paragraph for paragraph in instructions.strip().split("\n\n")
                     if not paragraph.startswith("Use the iNaturalist MCP tools ")
+                    and "`hotspot_sample`" not in paragraph
                 )
             if any(label in instructions for label in ("inat-agent ", "CLI and MCP setup", "terminal route")):
                 raise ValueError(f"Local instructions in the web package: {skill.parent.name}")
@@ -108,7 +109,7 @@ def claude_folder(destination):
     plugin.update(
         displayName=listing["displayName"],
         description="Build a field guide, compare wildlife reports, check recording credits, or draft one contribution from your own notes.",
-        icon=listing["logo"],
+        icon="./.claude-plugin/icon.png",
         documentationUrl=REPO + "/blob/main/docs/field-skills.md",
         privacyPolicyUrl=listing["privacyPolicyURL"],
         supportUrl=listing["supportURL"],
@@ -116,6 +117,7 @@ def claude_folder(destination):
     )
     folder = destination / ".claude-plugin"
     folder.mkdir()
+    (destination / listing["logo"]).rename(folder / "icon.png")
     (folder / "plugin.json").write_text(json.dumps(plugin, indent=2) + "\n")
     (destination / "README.md").write_bytes((ROOT / "docs/field-skills.md").read_bytes())
     return destination

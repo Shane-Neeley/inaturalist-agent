@@ -25,12 +25,14 @@ class DirectoryPackage(unittest.TestCase):
                 self.assertEqual(manifest["privacyPolicyUrl"], listing["privacyPolicyURL"])
                 self.assertNotEqual(manifest["documentationUrl"], manifest["privacyPolicyUrl"])
                 self.assertNotIn("mcpServers", manifest)
-                self.assertTrue((folder / manifest["icon"]).is_file())
-                expected = set(bundle.namelist()) - {"plugin.json"}
+                self.assertEqual(manifest["icon"], "./.claude-plugin/icon.png")
+                logo = listing["logo"].removeprefix("./")
+                self.assertEqual((folder / manifest["icon"]).read_bytes(), bundle.read(logo))
+                expected = set(bundle.namelist()) - {"plugin.json", logo}
                 for name in expected:
                     self.assertEqual((folder / name).read_bytes(), bundle.read(name))
                 files = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
-                self.assertEqual(files, expected | {".claude-plugin/plugin.json", "README.md"})
+                self.assertEqual(files, expected | {".claude-plugin/plugin.json", ".claude-plugin/icon.png", "README.md"})
                 self.assertTrue(all((folder / name).stat().st_size < 5 * 1024**2 for name in files))
 
     def test_skills_only_archive(self):
@@ -69,6 +71,6 @@ class DirectoryPackage(unittest.TestCase):
                     body = bundle.read(path).decode()
                     self.assertIn(f"name: {source.parent.name}\n", body)
                     self.assertIn("(references/web.md)", body)
-                    self.assertNotRegex(body, r"inat-agent |CLI and MCP|install .*server")
+                    self.assertNotRegex(body, r"inat-agent |CLI and MCP|install .*server|hotspot_sample")
                     self.assertIn(b"www.inaturalist.org", bundle.read(guide))
                 self.assertCountEqual(bundle.namelist(), expected)
