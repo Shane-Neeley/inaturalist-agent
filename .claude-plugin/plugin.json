@@ -13,8 +13,8 @@
     "biodiversity",
     "iNaturalist"
   ],
-  "version": "0.2.5",
-  "displayName": "Field Skills for iNaturalist",
+  "version": "0.2.6",
+  "displayName": "Field Skills for iNaturalist by Shane Neeley",
   "description": "Build a field guide, compare wildlife reports, check recording credits, or draft one contribution from your own notes.",
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/field-skills.md",
