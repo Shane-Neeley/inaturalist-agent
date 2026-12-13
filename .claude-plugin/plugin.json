@@ -16,7 +16,7 @@
     "iNaturalist"
   ],
   "displayName": "Field Skills for iNaturalist",
-  "icon": "./assets/bullfrog-icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/field-skills.md",
   "privacyPolicyUrl": "https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/privacy.md",
   "supportUrl": "https://github.com/Shane-Neeley/inaturalist-agent/issues",
