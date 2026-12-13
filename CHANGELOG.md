@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Try all five field skills from the listing and see which details a public lookup can share.
+- Find the source links together in the Claude guide. Each skill now explains its steps without a separate reference sheet.
 - Explore a local sample in each of 49 biodiversity hotspots. Use the same search area for sightings, species counts, seasonal comparisons and recordings.
 
 ## December 12, 2026

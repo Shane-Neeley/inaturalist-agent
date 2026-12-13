@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DirectoryPackage(unittest.TestCase):
-    def test_claude_folder_matches_web_skills(self):
+    def test_claude_folder_keeps_links_in_listing_and_preserves_skill_metadata(self):
         with tempfile.TemporaryDirectory() as out:
             folder = Path(out) / "claude"
             script = ROOT / "scripts/package-directory.py"
@@ -28,11 +28,24 @@ class DirectoryPackage(unittest.TestCase):
                 self.assertEqual(manifest["icon"], "./.claude-plugin/icon.png")
                 logo = listing["logo"].removeprefix("./")
                 self.assertEqual((folder / manifest["icon"]).read_bytes(), bundle.read(logo))
-                expected = set(bundle.namelist()) - {"plugin.json", logo}
-                for name in expected:
-                    self.assertEqual((folder / name).read_bytes(), bundle.read(name))
+                self.assertEqual((folder / "LICENSE").read_bytes(), bundle.read("LICENSE"))
+                readme = (folder / "README.md").read_text()
+                self.assertIn("Nell Cant", readme)
+                self.assertIn("https://creativecommons.org/licenses/by/4.0/", readme)
+                self.assertIn("https://www.inaturalist.org/observations/upload", readme)
+                skills = {name for name in bundle.namelist() if name.endswith("/SKILL.md")}
+                self.assertEqual(len(skills), 5)
+                for name in skills:
+                    with self.subTest(skill=name):
+                        text = (folder / name).read_text()
+                        metadata, _, body = text.partition("\n---\n")
+                        self.assertEqual(metadata, bundle.read(name).decode().partition("\n---\n")[0])
+                        self.assertNotRegex(text, r"(?i)://|@|\]\(|[a-z0-9-]+\.[a-z]{2,}\b|\$\w|```")
+                        self.assertIn("Never sign in", body)
+                        self.assertGreater(len(body.split()), 120)
                 files = {p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()}
-                self.assertEqual(files, expected | {".claude-plugin/plugin.json", ".claude-plugin/icon.png", "README.md"})
+                expected = {".claude-plugin/plugin.json", ".claude-plugin/icon.png", "README.md", "LICENSE"}
+                self.assertEqual(files, skills | expected)
                 self.assertTrue(all((folder / name).stat().st_size < 5 * 1024**2 for name in files))
 
     def test_skills_only_archive(self):

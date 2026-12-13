@@ -14,11 +14,17 @@ The club’s share fell from 5% to 4% even though people reported more bullfrogs
 
 ## What happens to your data
 
-These skills are written instructions. They run no code, install no server and keep no data of their own. Your host handles conversations and files under its own policies. Leave private locations, credentials and identifying student details out of prompts.
+These skills are written instructions. They run no code and have no server or storage of their own. Your host handles conversations and files under its own policies. Leave private locations, credentials and identifying student details out of prompts.
 
-When you request a public lookup, the host’s web tools can send search filters, public usernames and record IDs to iNaturalist’s website or public API. Results can include observation dates, counts, public comments, contributor names, photos, sounds and license information. The skills also link to GitHub for examples, Creative Commons for licenses and GBIF for research downloads. [Privacy and third-party services](https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/privacy.md)
+When you request a public lookup, the host’s web tools can send search filters, public usernames and record IDs to iNaturalist’s website or public API. Results can include observation dates, counts, public comments, contributor names, photos, sounds and license information. [Privacy and third-party services](https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/privacy.md)
 
-Drafts stay in the conversation. A person must choose, review and submit each individual contribution on iNaturalist. Never automate observations, IDs, comments or messages. Read the [machine-generated content policy](https://www.inaturalist.org/pages/machine_generated_content).
+Drafts stay in the conversation. You choose, review and submit each contribution yourself. See the [iNaturalist guidance on machine assistance](https://www.inaturalist.org/pages/machine_generated_content).
+
+## Reference links
+
+- Check the filters in [Explore](https://www.inaturalist.org/observations) or compare them with [four sample searches on GitHub](https://github.com/Shane-Neeley/inaturalist-agent/blob/main/docs/assets/oregon-junes.json).
+- Check [media licenses](https://help.inaturalist.org/en/support/solutions/articles/151000175695), plan a [research export](https://www.inaturalist.org/observations/export) or review the [GBIF dataset](https://doi.org/10.15468/ab3s5x).
+- When you’re ready, review your field notes in the [iNaturalist uploader](https://www.inaturalist.org/observations/upload).
 
 The skills use the MIT license. The icon is a crop of [Nell Cant’s bullfrog photograph](https://www.inaturalist.org/photos/161936314), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Other media keep their own licenses.
 
