@@ -1,6 +1,6 @@
-# Field Skills for iNaturalist
+# Field Skills for iNaturalist by Shane Neeley
 
-Make a pocket field guide, compare sightings or check who recorded the frog you want to sample. Shane Neeley built these five independent skills for adult naturalists, educators and community science groups. No iNaturalist account is needed to use them.
+Make a pocket field guide, compare sightings or check who recorded the frog you want to sample. This unofficial collection of five skills is for adult naturalists, educators and community science groups. You can use it without an iNaturalist account.
 
 ## Try a question
 

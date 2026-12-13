@@ -21,7 +21,7 @@ class DirectoryPackage(unittest.TestCase):
             with ZipFile(next(Path(out).glob("*.zip"))) as bundle:
                 manifest = json.loads((folder / ".claude-plugin/plugin.json").read_text())
                 listing = json.loads(bundle.read("plugin.json"))["extensions"]["com.openai"]["interface"]
-                self.assertEqual(manifest["displayName"], listing["displayName"])
+                self.assertEqual(manifest["displayName"], f"{listing['displayName']} by {manifest['author']['name']}")
                 self.assertEqual(manifest["privacyPolicyUrl"], listing["privacyPolicyURL"])
                 self.assertNotEqual(manifest["documentationUrl"], manifest["privacyPolicyUrl"])
                 self.assertNotIn("mcpServers", manifest)
@@ -30,6 +30,7 @@ class DirectoryPackage(unittest.TestCase):
                 self.assertEqual((folder / manifest["icon"]).read_bytes(), bundle.read(logo))
                 self.assertEqual((folder / "LICENSE").read_bytes(), bundle.read("LICENSE"))
                 readme = (folder / "README.md").read_text()
+                self.assertEqual(readme.splitlines()[0], "# " + manifest["displayName"])
                 self.assertIn("Nell Cant", readme)
                 self.assertIn("https://creativecommons.org/licenses/by/4.0/", readme)
                 self.assertIn("https://www.inaturalist.org/observations/upload", readme)
