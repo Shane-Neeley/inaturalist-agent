@@ -2,7 +2,7 @@
 
 Ask your agent for a field guide, a bioblitz recap, or a bullfrog you can legally put on bass. It looks up public iNaturalist records and brings back the observation, the date and the credit on the actual recording.
 
-**[Try the field desk and watch the 26-second EPRS film](https://shane-neeley.github.io/inaturalist-agent/)** · [Install for your agent](docs/setup.md) · [Managed HTTP setup](docs/remote.md)
+**[Try the field desk and watch the 26-second EPRS film](https://shane-neeley.github.io/inaturalist-agent/)** · [Add the five skills in Claude](https://claude.ai/plugins/id/5c2cebbd-cae7-4ac4-8d94-b7ff78c4a651%40anthropic-plugin-directory?via=directory) · [Install for your agent](docs/setup.md) · [Managed HTTP setup](docs/remote.md)
 
 Install the [desktop MCP bundle](https://github.com/Shane-Neeley/inaturalist-agent/releases/download/v0.2.4/inaturalist-agent-0.2.4.mcpb), or add the five skills to your agent:
 

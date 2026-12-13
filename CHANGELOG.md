@@ -2,9 +2,14 @@
 
 ## Unreleased
 
-- Try all five field skills from the listing and see which details a public lookup can share.
-- The Claude listing names Shane Neeley in the title and keeps the source links together in the guide. Each skill explains its steps without a separate reference sheet.
 - Explore a local sample in each of 49 biodiversity hotspots. Use the same search area for sightings, species counts, seasonal comparisons and recordings.
+
+## December 13, 2026
+
+### Field Skills for iNaturalist by Shane Neeley (Claude Directory v0.2.6)
+
+- [Add all five skills in Claude](https://claude.ai/plugins/id/5c2cebbd-cae7-4ac4-8d94-b7ff78c4a651%40anthropic-plugin-directory?via=directory). Try a pocket field guide, a seasonal comparison or a recording credit without connecting an iNaturalist account.
+- The [guide](docs/field-skills.md) includes one question per skill, the source links and what a public lookup can share.
 
 ## December 12, 2026
 
